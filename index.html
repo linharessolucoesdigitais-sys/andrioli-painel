@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel - Andrioli Veículos</title>
+<!-- identidade visual Andrioli Veículos (pasta identidade/): preto #0b0b0c, vermelho #e0161e, branco #f4f4f2;
+     Orbitron no nome e títulos, Montserrat nos textos (sem internet, cai nas fontes do sistema) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --preto:#0b0b0c;--vermelho:#e0161e;--branco:#f4f4f2;
+  --bg:#f4f4f2;--card:#fff;--text:#0b0b0c;--muted:#6b6b70;--border:#e2e1dd;
+  --accent:#e0161e;--accent-soft:#fde8e9;--ok:#1e7d4f;--ok-soft:#e5f4ec;
+  --warn:#a15c00;--warn-soft:#fdf1df;--bad:#b42318;--bad-soft:#fdecea;
+  --radius:10px;--font:Montserrat,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;--marca:Orbitron,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0b0c;--card:#161618;--text:#f4f4f2;--muted:#9a9a9f;--border:#2a2a2d;
+    --accent:#e0161e;--accent-soft:#3a1214;--ok:#5cc98f;--ok-soft:#173326;
+    --warn:#f0b35a;--warn-soft:#3a2c14;--bad:#f2867c;--bad-soft:#3a1c1a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 var(--font)}
+button{font:inherit;cursor:pointer}
+/* topo: barra preta da marca */
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 20px;background:var(--preto);color:var(--branco);border-bottom:3px solid var(--vermelho);position:sticky;top:0;z-index:5}
+.marca{display:flex;align-items:center;gap:12px;margin-right:10px;user-select:none}
+.marca svg{display:block}
+.marca b{display:block;font-family:var(--marca);font-weight:800;font-size:17px;letter-spacing:2.5px;line-height:1;color:var(--branco)}
+.marca small{display:block;font-weight:600;font-size:8.5px;letter-spacing:2.6px;color:var(--vermelho);margin-top:5px}
+header .btn,header .abas button{background:transparent;border-color:#3a3a3e;color:var(--branco)}
+header .btn:hover,header .abas button:hover{border-color:var(--vermelho)}
+header input,header select{background:#1a1a1c;border-color:#3a3a3e;color:var(--branco)}
+header #modos{color:var(--branco);border-color:var(--vermelho);background:#1a1a1c}
+.abas{display:flex;gap:4px}
+.abas button,.btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px}
+.abas button.ativa,header .abas button.ativa{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primario,header .btn.primario{background:var(--accent);border-color:var(--accent);color:#fff}
+h2,.dlg-cab h2{font-family:var(--marca);font-weight:600;letter-spacing:1px}
+th{text-transform:uppercase;letter-spacing:.6px;font-size:11px!important}
+legend{font-family:var(--marca);font-weight:600;letter-spacing:1px;font-size:13px}
+.cartao{border-top:3px solid var(--accent)!important}
+.btn.perigo{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.espaco{flex:1}
+input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:7px;padding:6px 8px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+input.erro,select.erro{border-color:var(--bad);background:var(--bad-soft)}
+#busca{width:220px}
+main{padding:16px 20px 40px;max-width:1500px;margin:0 auto}
+.aviso{padding:10px 14px;border-radius:var(--radius);margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.aviso[hidden]{display:none}
+.aviso.warn{background:var(--warn-soft);color:var(--warn)}
+.aviso.ok{background:var(--ok-soft);color:var(--ok)}
+.cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.cartao{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px}
+.cartao .rot{color:var(--muted);font-size:12px}
+.cartao .val{font-size:20px;font-weight:600;margin-top:2px}
+.cartao .sub{color:var(--muted);font-size:12px}
+.tabela-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap;text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--card);position:sticky;top:0;cursor:pointer;user-select:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--accent-soft)}
+tfoot td{font-weight:600;background:var(--accent-soft)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.selo{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;margin-left:6px;vertical-align:1px}
+.selo.warn{background:var(--warn-soft);color:var(--warn)}
+.selo.ok{background:var(--ok-soft);color:var(--ok)}
+.selo.bad{background:var(--bad-soft);color:var(--bad)}
+.vazio{padding:30px;text-align:center;color:var(--muted)}
+/* ficha do carro */
+dialog{border:none;border-radius:14px;padding:0;background:var(--card);color:var(--text);width:min(860px,96vw);max-height:94vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,15,25,.45)}
+.dlg-cab{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);z-index:2}
+.dlg-cab h2{margin:0;font-size:17px;flex:1}
+.dlg-corpo{padding:14px 18px;overflow:auto}
+.dlg-pe{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--card)}
+fieldset{border:1px solid var(--border);border-radius:var(--radius);margin:0 0 12px;padding:10px 12px}
+legend{font-weight:600;padding:0 6px;color:var(--accent)}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px}
+.campo label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.campo input,.campo select,.campo textarea{width:100%}
+.extenso{font-size:11px;color:var(--muted);min-height:15px}
+.itens{width:100%;margin-top:4px}
+.itens td{padding:3px 4px;border:none}
+.itens input{width:100%}
+.itens input[type=checkbox]{width:auto;margin:0 5px 0 0;vertical-align:-2px}
+.itens .alancar{font-size:12px;white-space:nowrap;cursor:pointer}
+.itens input:disabled{background:var(--warn-soft);opacity:1}
+.itens .x{border:none;background:none;color:var(--bad);font-size:18px;line-height:1}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.resumo div{background:var(--accent-soft);border-radius:8px;padding:6px 10px}
+.resumo span{display:block;font-size:11px;color:var(--muted)}
+.resumo b{font-size:15px}
+.msg-erro{color:var(--bad);font-size:13px;margin:0 0 8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+/* balanço */
+body:not([data-modo="carros"]) .so-carros,body:not([data-modo="balanco"]) .so-balanco,body[data-modo="carros"] .so-ano,body[data-modo="financeiro"] .so-ano,body:not([data-modo="resultado"]):not([data-modo="dre"]):not([data-modo="patrimonial"]) .so-resultado,body:not([data-modo="dre"]):not([data-modo="patrimonial"]) .so-periodo{display:none!important}
+table.contabil td,table.contabil th{text-align:right}
+table.contabil td:first-child,table.contabil th:first-child{text-align:left}
+table.contabil tr.tot td{font-weight:700;border-top:2px solid var(--text)}
+table.contabil tr.sub td{font-weight:600;background:var(--accent-soft)}
+table.contabil tr.ind td{color:var(--muted)}
+table.contabil tr.titulo td{font-weight:700;color:var(--accent);background:var(--card);padding-top:14px}
+table.contabil td.rec{padding-left:26px}
+table.contabil th.atual{background:var(--accent-soft)}
+.nota-c{color:var(--muted);font-size:12px;margin:10px 2px 0}
+.pag-bloco{margin-top:10px;border-top:1px dashed var(--border);padding-top:8px}
+.pag-tit{font-size:12px;font-weight:600;color:var(--muted)}
+.pag-tit span{font-weight:400}
+.soma-pag{font-size:12px;margin-left:8px}
+.itens select{width:100%}
+.itens .st{font-size:11px;white-space:nowrap}
+.fin-tit{display:flex;align-items:center;gap:10px;margin:18px 0 6px}
+.fin-tit h2{font-size:16px;margin:0}
+tr.atrasado td{background:var(--bad-soft)}
+.btn.alterna.ligado{background:var(--accent);border-color:var(--accent);color:#fff}
+.selo.parc{background:var(--accent-soft);color:var(--accent)}
+#rTabela td.fechado{color:var(--muted);font-size:11px}
+.r-socios{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+#modos{margin-right:8px;font-weight:600;color:var(--accent);border-color:var(--accent);padding:6px 10px;min-width:150px}
+#bMeses tbody tr.sel{background:var(--accent-soft);font-weight:600}
+#bMeses td.vazio-mes{color:var(--muted)}
+.b-det{display:grid;grid-template-columns:1fr 1.5fr .9fr;gap:12px;margin-top:14px}
+.b-det h3{font-size:14px;margin:0;display:flex;align-items:center;gap:8px}
+.b-det h3 .espaco{flex:1}
+.b-det .tabela-wrap{margin-top:6px}
+.b-det td{white-space:normal}
+.b-tit{display:flex;align-items:center;gap:10px;margin-top:18px}
+.b-tit h2{font-size:16px;margin:0}
+.cat{font-size:11px;padding:1px 7px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+.cat.Garantia{background:var(--warn-soft);color:var(--warn)}
+.cat.Devolução{background:var(--bad-soft);color:var(--bad)}
+.cat.Operacional{background:var(--ok-soft);color:var(--ok)}
+@media (max-width:1000px){.b-det{grid-template-columns:1fr}}
+/* relatório (impressão) */
+#relatorio{display:none}
+@media print{
+  body>*:not(#relatorio){display:none!important}
+  #relatorio{display:block;color:#000;font-size:11pt}
+  #relatorio table{font-size:9.5pt}
+  #relatorio th{position:static;color:#333}
+  @page{margin:14mm}
+}
+#relatorio h1{font-size:18pt;margin:0}
+#relatorio .marca-imp{display:flex;align-items:center;gap:14px;padding-bottom:8px;border-bottom:2.5pt solid #e0161e;margin-bottom:8px}
+#relatorio .marca-imp b{display:block;font-family:Orbitron,"Segoe UI",sans-serif;font-weight:800;font-size:17pt;letter-spacing:2px;color:#0b0b0c;line-height:1}
+#relatorio .marca-imp small{display:block;font-family:Montserrat,sans-serif;font-weight:600;font-size:7pt;letter-spacing:2.4px;color:#e0161e;margin-top:4px}
+#relatorio{font-family:Montserrat,"Segoe UI",sans-serif}
+#relatorio h2{font-family:Orbitron,"Segoe UI",sans-serif;font-weight:600;letter-spacing:1px;border-bottom-color:#e0161e}
+#relatorio th{text-transform:uppercase;font-size:8pt!important}
+#relatorio tfoot td{border-top:1.5pt solid #0b0b0c}
+#relatorio h2{font-size:13pt;margin:18px 0 6px;border-bottom:1px solid #999}
+#relatorio .r-sub{color:#555;margin-bottom:10px;font-size:9pt}
+#relatorio h1.r-titulo{font-family:Montserrat,"Segoe UI",sans-serif;font-weight:700;font-size:14pt;margin:8px 0 2px;color:#0b0b0c}
+#relatorio .r-res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#relatorio .r-res div{border:1px solid #bbb;border-radius:6px;padding:6px 8px}
+#relatorio .r-res span{display:block;font-size:8.5pt;color:#555}
+@media (max-width:700px){header{padding:10px 16px}main{padding:12px 16px 30px}#busca{width:100%}}
+body[data-modo="historico"] .so-ano,body[data-modo="usuarios"] .so-ano,body:not(.dono) .so-dono{display:none!important}
+#entrada{position:fixed;inset:0;z-index:40;background:#0b0b0c;display:grid;place-items:center;color:#f4f4f2;text-align:center;padding:20px}
+#entrada[hidden]{display:none}
+.en-caixa{max-width:380px}.en-nome{font-family:Orbitron,"Segoe UI",sans-serif;font-weight:800;font-size:24px;letter-spacing:2px}.en-caixa small{color:var(--vermelho);letter-spacing:3px;font-size:10px}
+.en-caixa p{margin:22px 0;line-height:1.5}
+body.trancado>header,body.trancado>main{visibility:hidden}
+.nv{display:flex;gap:10px;align-items:center;color:#f4f4f2;font-size:13px}.nv-estado{color:#9a9aa0;font-size:12px}.nv-estado.indo{color:#ffc46b}.nv-estado.fora{color:#ff7a7a}
+.h-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.h-filtros label{font-size:13px;color:var(--muted)}#hTexto{flex:1;min-width:180px}form.h-filtros{margin-top:12px}
+#tHist td{vertical-align:top}#tHist .h-reg{white-space:normal;min-width:280px}#tHist summary{cursor:pointer}.h-item{margin:8px 0 0;font-size:13px}.h-item ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}.h-de{text-decoration:line-through}.h-para{color:var(--text)}
+@media print{#entrada{display:none}}
+</style>
+</head>
+<body class="trancado">
+<div id="entrada"><div class="en-caixa"><div class="en-nome">ANDRIOLI VEÍCULOS</div><small>SEMINOVOS COM PROCEDÊNCIA</small><p id="enMsg">Carregando…</p>
+  <button class="btn primario" id="enEntrar" hidden>Entrar com Google</button><button class="btn" id="enSair" hidden>Entrar com outra conta</button></div></div>
+
+<header>
+  <div class="marca" title="Andrioli Veículos"><span id="marcaCarro"></span><div><b>ANDRIOLI VEÍCULOS</b><small>SEMINOVOS COM PROCEDÊNCIA</small></div></div>
+  <select id="modos" title="Escolha a tela">
+    <option value="carros">Carros</option>
+    <option value="balanco">Livro caixa</option>
+    <option value="financeiro">Financeiro (a receber, a pagar, empréstimos)</option>
+    <option value="resultado">Resultado</option>
+    <option value="dre">DRE</option>
+    <option value="patrimonial">Balanço patrimonial</option>
+    <option value="historico">Histórico de alterações</option>
+    <option value="usuarios" class="so-dono">Usuários</option>
+  </select>
+  <div class="abas so-carros" id="abas">
+    <button data-aba="estoque" class="ativa">Em estoque</button>
+    <button data-aba="garantia">Em garantia</button>
+    <button data-aba="vendidos">Vendidos</button>
+    <button data-aba="todos">Todos</button>
+  </div>
+  <input id="busca" class="so-carros" type="search" placeholder="Buscar carro, placa, cor…">
+  <select id="pPeriodo" class="so-periodo" title="Período"><option value="tri">Por trimestre</option><option value="ano">Por ano</option></select>
+  <select id="bAno" class="so-ano" title="Ano"></select>
+  <span class="espaco"></span>
+  <button class="btn primario so-carros" id="btnNovo">+ Entrada de veículo</button>
+  <button class="btn primario so-balanco" id="btnLanc">+ Lançamento</button>
+  <button class="btn so-balanco" id="btnRelLivro">Relatório / PDF</button>
+  <button class="btn so-carros" id="btnRelatorio">Relatório</button>
+  <button class="btn so-carros" id="btnCsv">Exportar planilha</button>
+  <button class="btn so-resultado" id="btnImprimirRes">Imprimir / PDF</button>
+  <button class="btn so-dono" id="btnCopia" title="Baixa um arquivo com todos os dados">Baixar cópia</button>
+  <span class="nv"><span class="nv-estado" id="nvEstado"></span><b id="nvNome"></b><button class="btn" id="nvSair">Sair</button></span>
+</header>
+
+<main>
+  <div id="avisos"></div>
+  <section id="vCarros">
+    <div class="cartoes" id="cartoes"></div>
+    <div class="tabela-wrap"><table id="tabela"></table></div>
+  </section>
+  <section id="vBalanco" hidden>
+    <div class="cartoes" id="bCartoes"></div>
+    <div class="tabela-wrap"><table id="bMeses"></table></div>
+    <div id="bDetalhe"></div>
+  </section>
+  <section id="vResultado" hidden>
+    <div class="cartoes" id="rCartoes"></div>
+    <div class="tabela-wrap"><table id="rTabela"></table></div>
+    <div id="rDetalhe"></div>
+  </section>
+  <section id="vFinanceiro" hidden>
+    <div class="cartoes" id="fCartoes"></div>
+    <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="fQuitadas"> mostrar também as quitadas</label>
+    <div class="fin-tit"><h2>A receber (vendas a prazo)</h2></div>
+    <div class="tabela-wrap"><table id="tReceber"></table></div>
+    <div class="fin-tit"><h2>A pagar (compras a prazo e parcelas de empréstimos)</h2></div>
+    <div class="tabela-wrap"><table id="tPagar"></table></div>
+    <div class="fin-tit"><h2>Empréstimos e financiamentos</h2><button class="btn primario" id="btnNovoEmp">+ Empréstimo</button></div>
+    <div class="tabela-wrap"><table id="tEmp"></table></div>
+    <div class="fin-tit"><h2>Despesas recorrentes</h2><button class="btn primario" id="btnNovaRec">+ Despesa recorrente</button></div>
+    <div class="tabela-wrap"><table id="tRec"></table></div>
+    <p class="nota-c">Uma despesa recorrente (aluguel, contador, internet, DAS fixo, patrocínio mensal…) é lançada sozinha no livro caixa todo mês, no dia do vencimento, assim que a data chega. Cada lançamento gerado pode ser ajustado no livro caixa (ex.: conta de valor variável) ou excluído só naquele mês.</p>
+    <p class="nota-c">As parcelas nascem na ficha do carro (“Como foi recebida/paga”). Ao marcar como recebida ou paga, o valor entra no livro caixa na data informada; juros, multa, desconto ou taxa (diferença para o valor da parcela) vão para receitas ou despesas financeiras. “Perda” baixa a parcela que não será recebida: vira despesa do mês e desconta o resultado da operação.</p>
+  </section>
+  <section id="vDre" hidden>
+    <div class="tabela-wrap"><table id="tDre" class="contabil"></table></div>
+    <p class="nota-c" id="nDre"></p>
+  </section>
+  <section id="vPatrimonial" hidden>
+    <div id="exercicioBox"></div>
+    <div class="tabela-wrap"><table id="tPat" class="contabil"></table></div>
+    <p class="nota-c" id="nPat"></p>
+  </section>
+  <section id="vHistorico" hidden>
+    <div class="h-filtros"><label>De <input type="date" id="hDe"></label><label>até <input type="date" id="hAte"></label><select id="hQuem"></select>
+      <select id="hAcao"><option value="">Todas as ações</option><option value="criou">Registrou</option><option value="alterou">Alterou</option><option value="apagou">Apagou</option></select>
+      <input type="search" id="hTexto" placeholder="Buscar carro, descrição, valor…"><button class="btn" id="hCsv">Exportar planilha</button></div>
+    <div class="tabela-wrap"><table id="tHist"></table></div>
+    <p class="nota-c" id="hInfo"></p><button class="btn" id="hMais" hidden>Carregar mais</button>
+  </section>
+  <section id="vUsuarios" hidden>
+    <div class="fin-tit"><h2>Quem pode entrar</h2></div>
+    <div class="tabela-wrap"><table id="tUsu"></table></div>
+    <form id="formUsu" class="h-filtros" novalidate><input id="uNome" placeholder="Nome do sócio" autocomplete="off"><input id="uEmail" type="email" placeholder="e-mail da conta Google" autocomplete="off"><button class="btn primario">Liberar acesso</button></form>
+    <p class="nota-c">Cada pessoa entra com a própria conta Google. Os sócios registram, alteram e apagam; só o administrador libera ou bloqueia pessoas e encerra o ano. Bloquear vale na hora e não apaga o que a pessoa já registrou.</p>
+  </section>
+</main>
+
+<!-- lançamento do balanço -->
+<dialog id="dlgLanc" style="width:min(560px,96vw)">
+  <form method="dialog" id="formLanc" novalidate>
+    <div class="dlg-cab"><h2 id="lTitulo">Lançamento</h2></div>
+    <div class="dlg-corpo">
+      <p class="msg-erro" id="lErro" hidden></p>
+      <div class="grade">
+        <div class="campo"><label for="lTipo">Tipo</label><select id="lTipo"><option value="receita">Receita</option><option value="despesa">Despesa</option><option value="aporte">Aporte / retirada</option></select></div>
+        <div class="campo"><label for="lData">Data *</label><input id="lData" type="date"></div>
+        <div class="campo" id="lcCat"><label for="lCat" id="lCatRot">Categoria</label><select id="lCat"></select></div>
+        <div class="campo" style="grid-column:1/-1" id="lcDesc"><label for="lDesc" id="lDescRot">Descrição *</label><input id="lDesc" autocomplete="off"></div>
+        <div class="campo"><label for="lValor">Valor (R$) *</label><input id="lValor" class="dinheiro" inputmode="decimal"><div class="extenso" data-de="lValor"></div></div>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin:8px 0 0" id="lDica"></p>
+    </div>
+    <div class="dlg-pe">
+      <button type="button" class="btn perigo" id="lExcluir">Excluir</button>
+      <span class="espaco"></span>
+      <button type="button" class="btn" id="lCancelar">Cancelar</button>
+      <button type="submit" class="btn primario">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- relatório do livro caixa -->
+<dialog id="dlgLivro" style="width:min(460px,96vw)">
+  <div class="dlg-cab"><h2>Relatório do livro caixa</h2></div>
+  <div class="dlg-corpo">
+    <div class="grade">
+      <div class="campo"><label for="lvPeriodo">Período</label><select id="lvPeriodo"><option value="mes">Mês</option><option value="ano">Ano inteiro</option></select></div>
+      <div class="campo" id="lvcMes"><label for="lvMes">Mês</label><select id="lvMes"></select></div>
+    </div>
+    <p class="nota-c" id="lvInfo"></p>
+  </div>
+  <div class="dlg-pe"><span class="espaco"></span><button class="btn" id="lvCancelar">Cancelar</button><button class="btn primario" id="lvGerar">Gerar e imprimir</button></div>
+</dialog>
+
+<!-- empréstimo / financiamento -->
+<dialog id="dlgEmp" style="width:min(900px,96vw)">
+  <form method="dialog" id="formEmp" novalidate>
+    <div class="dlg-cab"><h2 id="eTitulo">Empréstimo</h2></div>
+    <div class="dlg-corpo">
+      <p class="msg-erro" id="eErro" hidden></p>
+      <div class="grade">
+        <div class="campo" style="grid-column:span 2"><label for="eCredor">Credor (banco, sócio, pessoa) *</label><select id="eCredor"></select></div>
+        <div class="campo"><label for="eTipo">Tipo</label><select id="eTipo"><option value="banco">Banco / financeira</option><option value="socio">Sócio (mútuo)</option><option value="outro">Outro</option></select></div>
+        <div class="campo"><label for="eData">Data em que o dinheiro entrou *</label><input id="eData" type="date"></div>
+        <div class="campo"><label for="eValor">Valor contratado (R$) *</label><input id="eValor" class="dinheiro" inputmode="decimal"><div class="extenso" data-de="eValor"></div></div>
+        <div class="campo"><label for="eCustos">IOF e tarifas descontados (R$)</label><input id="eCustos" class="dinheiro" inputmode="decimal"></div>
+        <div class="campo"><label for="eTaxa">Juros (% ao mês)</label><input id="eTaxa" inputmode="decimal" placeholder="ex.: 1,8"></div>
+        <div class="campo"><label for="eN">Nº de parcelas *</label><input id="eN" inputmode="numeric"></div>
+        <div class="campo"><label for="eSistema">Tabela</label><select id="eSistema"><option value="price">Price (parcelas iguais)</option><option value="sac">SAC (amortização igual)</option></select></div>
+        <div class="campo"><label for="eVenc">1º vencimento *</label><input id="eVenc" type="date"></div>
+        <div class="campo" style="grid-column:span 2"><label for="eDesc">Finalidade / observação</label><input id="eDesc" placeholder="ex.: capital de giro, compra de carros"></div>
+      </div>
+      <div style="margin:10px 0"><button type="button" class="btn" id="eGerar">Gerar parcelas</button> <span class="soma-pag" id="eResumo"></span></div>
+      <table class="itens" id="eParcelas"></table>
+      <p class="nota-c">O dinheiro do empréstimo entra no caixa mas não é receita: vira dívida no balanço. Em cada parcela paga, a amortização reduz a dívida e os juros vão para a DRE como despesa financeira (fora do cálculo do Lucas). Os valores das parcelas podem ser ajustados à mão para ficarem iguais ao contrato.</p>
+    </div>
+    <div class="dlg-pe">
+      <button type="button" class="btn perigo" id="eExcluir">Excluir</button>
+      <span class="espaco"></span>
+      <button type="button" class="btn" id="eCancelar">Cancelar</button>
+      <button type="submit" class="btn primario">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- despesa recorrente -->
+<dialog id="dlgRec" style="width:min(560px,96vw)">
+  <form method="dialog" id="formRec" novalidate>
+    <div class="dlg-cab"><h2 id="rcTitulo">Despesa recorrente</h2></div>
+    <div class="dlg-corpo">
+      <p class="msg-erro" id="rcErro" hidden></p>
+      <div class="grade">
+        <div class="campo" style="grid-column:1/-1"><label for="rcDesc">Descrição *</label><input id="rcDesc" placeholder="ex.: Aluguel da loja, Contador, Internet" autocomplete="off"></div>
+        <div class="campo"><label for="rcCat">Tipo</label><select id="rcCat"></select></div>
+        <div class="campo"><label for="rcValor">Valor mensal (R$) *</label><input id="rcValor" class="dinheiro" inputmode="decimal"><div class="extenso" data-de="rcValor"></div></div>
+        <div class="campo"><label for="rcDia">Dia do vencimento *</label><input id="rcDia" inputmode="numeric" maxlength="2" placeholder="1 a 31"></div>
+        <div class="campo"><label for="rcInicio">Começa em *</label><input id="rcInicio" type="month"></div>
+        <div class="campo"><label for="rcFim">Termina em</label><input id="rcFim" type="month"></div>
+      </div>
+      <p class="nota-c">Dia 29, 30 ou 31 vira o último dia nos meses mais curtos. Sem “Termina em”, vale até ser encerrada. Mudar o valor vale para os próximos meses; os já lançados ficam como estão.</p>
+    </div>
+    <div class="dlg-pe">
+      <button type="button" class="btn perigo" id="rcExcluir">Excluir</button>
+      <span class="espaco"></span>
+      <button type="button" class="btn" id="rcCancelar">Cancelar</button>
+      <button type="submit" class="btn primario">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ficha do carro -->
+<dialog id="dlgCarro">
+  <form method="dialog" id="formCarro" novalidate>
+    <div class="dlg-cab"><h2 id="dlgTitulo">Carro</h2><button type="button" class="btn" id="btnFechar">Fechar</button></div>
+    <div class="dlg-corpo">
+      <p class="msg-erro" id="msgErro" hidden></p>
+      <fieldset>
+        <legend>Veículo</legend>
+        <div class="grade">
+          <div class="campo"><label for="fMarca">Marca *</label><select id="fMarca"></select></div>
+          <div class="campo"><label for="fModelo">Modelo *</label><input id="fModelo" placeholder="ex.: Gol, HB20, Biz…" autocomplete="off"></div>
+          <div class="campo"><label for="fCor">Cor</label><select id="fCor"></select></div>
+          <div class="campo"><label for="fAno">Ano *</label><input id="fAno" inputmode="numeric" maxlength="4"></div>
+          <div class="campo"><label for="fTipo">Tipo</label><select id="fTipo"><option value="carro">Carro</option><option value="moto">Moto</option><option value="utilitario">Utilitário</option></select></div>
+          <div class="campo"><label for="fPlaca">Placa</label><input id="fPlaca" maxlength="8" placeholder="ABC1D23" style="text-transform:uppercase"></div>
+          <div class="campo"><label for="fKm">Km</label><input id="fKm" inputmode="numeric"></div>
+          <div class="campo"><label>Compra em conjunto</label><button type="button" class="btn alterna" id="fParceria" title="Carro comprado junto com outra loja (os valores da ficha já são a nossa parte)">Parceria</button></div>
+          <div class="campo" id="fcPct" hidden><label for="fPct">% do carro que é nosso *</label><input id="fPct" inputmode="numeric" maxlength="3" placeholder="ex.: 50"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Entrada (compra)</legend>
+        <div class="grade">
+          <div class="campo"><label for="fDataCompra">Data da compra *</label><input id="fDataCompra" type="date"></div>
+          <div class="campo"><label for="fCusto">Valor de compra (R$) *</label><input id="fCusto" class="dinheiro" inputmode="decimal"><div class="extenso" data-de="fCusto"></div></div>
+          <div class="campo" style="grid-column:span 2"><label for="fOrigem">Comprado de</label><input id="fOrigem" placeholder="opcional"></div>
+        </div>
+        <div class="pag-bloco">
+          <div class="pag-tit">Como foi paga <span>(em branco = à vista, na data da compra)</span></div>
+          <table class="itens" id="tPagCompra"></table>
+          <button type="button" class="btn" data-addpag="compra">+ Forma de pagamento</button> <span class="soma-pag" id="sPagCompra"></span>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Reparos e preparação</legend>
+        <table class="itens" id="tReparos"></table>
+        <button type="button" class="btn" data-add="reparos">+ Reparo</button>
+      </fieldset>
+      <fieldset>
+        <legend>Saída (venda)</legend>
+        <p class="aviso warn" id="vendaBloq" hidden></p>
+        <div class="grade">
+          <div class="campo"><label for="fDataVenda">Data da venda</label><input id="fDataVenda" type="date"></div>
+          <div class="campo"><label for="fVenda">Valor de venda (R$)</label><input id="fVenda" class="dinheiro" inputmode="decimal"><div class="extenso" data-de="fVenda"></div></div>
+          <div class="campo"><label for="fComissao">Comissão / operacional (R$)</label><input id="fComissao" class="dinheiro" inputmode="decimal"><div class="extenso" data-de="fComissao"></div></div>
+          <div class="campo"><label for="fComprador">Vendido para</label><input id="fComprador" placeholder="opcional"></div>
+        </div>
+        <div class="pag-bloco">
+          <div class="pag-tit">Como foi recebida <span>(em branco = à vista, na data da venda)</span></div>
+          <table class="itens" id="tPagVenda"></table>
+          <button type="button" class="btn" data-addpag="venda">+ Forma de pagamento</button> <span class="soma-pag" id="sPagVenda"></span>
+        </div>
+      </fieldset>
+      <fieldset id="fsPosVenda">
+        <legend>Pós-venda (garantia)</legend>
+        <table class="itens" id="tPosVenda"></table>
+        <button type="button" class="btn" data-add="posVenda">+ Gasto pós-venda</button>
+      </fieldset>
+      <fieldset>
+        <legend>Observações</legend>
+        <textarea id="fObs" rows="2" style="width:100%"></textarea>
+      </fieldset>
+      <div class="resumo" id="resumoFicha"></div>
+    </div>
+    <div class="dlg-pe">
+      <button type="button" class="btn perigo" id="btnExcluir">Excluir</button>
+      <span class="espaco"></span>
+      <button type="button" class="btn" id="btnCancelar">Cancelar</button>
+      <button type="submit" class="btn primario" id="btnSalvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- relatório -->
+<dialog id="dlgRel">
+  <div class="dlg-cab"><h2>Relatório para os sócios</h2></div>
+  <div class="dlg-corpo">
+    <div class="grade">
+      <div class="campo"><label for="rPeriodo">Período</label>
+        <select id="rPeriodo"><option value="mes">Mês</option><option value="ano">Ano</option><option value="livre">De… até…</option></select></div>
+      <div class="campo" id="rcMes"><label for="rMes">Mês</label><input id="rMes" type="month"></div>
+      <div class="campo" id="rcAno" hidden><label for="rAno">Ano</label><input id="rAno" inputmode="numeric" maxlength="4"></div>
+      <div class="campo" id="rcDe" hidden><label for="rDe">De</label><input id="rDe" type="date"></div>
+      <div class="campo" id="rcAte" hidden><label for="rAte">Até</label><input id="rAte" type="date"></div>
+    </div>
+    <p style="color:var(--muted);font-size:13px">Traz as vendas do período (com lucro de cada carro), os gastos de pós-venda lançados no período e o estoque atual. Na janela de impressão, escolha “Salvar como PDF” para mandar aos sócios.</p>
+  </div>
+  <div class="dlg-pe"><span class="espaco"></span><button class="btn" id="rCancelar">Cancelar</button><button class="btn primario" id="rGerar">Gerar e imprimir</button></div>
+</dialog>
+
+
+<div id="relatorio"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =================== configuração =================== */
+const GARANTIA_DIAS = 90;
+const CHAVE = "andreoli:dados";
+const $ = id => document.getElementById(id);
+
+/* =================== marca (identidade/fonte/carro.js) =================== */
+const CARRO_PATHS = [
+  "M1345 86 C1200 62 1000 50 820 58 C640 66 470 86 420 104 C385 120 370 150 350 200 L290 360 C280 385 300 390 330 386 C350 383 355 370 357 350 C362 300 385 250 420 215 C470 165 540 135 650 110 C760 88 900 78 1050 76 C1180 80 1270 92 1345 86 Z",
+  "M838 116 C1000 98 1250 106 1440 130 C1500 138 1528 150 1550 180 L1625 300 C1648 345 1662 372 1656 383 C1648 393 1600 390 1520 384 C1470 384 1440 374 1440 360 C1500 344 1540 333 1556 315 C1570 295 1562 265 1540 240 C1505 200 1445 172 1300 150 C1150 130 1000 121 838 116 Z",
+  "M135 500 C300 420 550 370 800 352 C1000 340 1300 352 1500 360 C1560 363 1612 370 1645 388 C1560 384 1400 378 1200 376 C1000 374 760 384 560 410 C400 432 260 466 135 500 Z",
+  "M515 452 C700 405 1000 385 1300 405 C1450 415 1540 420 1560 432 C1450 444 1300 438 1100 428 C900 420 700 438 515 452 Z",
+  "M1420 440 C1300 442 1185 458 1152 480 C1132 500 1160 522 1222 547 C1322 586 1502 586 1652 546 C1720 530 1780 505 1820 482 C1852 464 1882 492 1902 538 C1892 500 1872 455 1846 437 C1830 426 1812 427 1800 440 C1780 460 1740 480 1690 496 C1650 512 1600 520 1552 522 C1432 522 1332 517 1292 492 C1287 472 1352 456 1420 440 Z"
+];
+const CARRO_RETRO = "M258 408 C210 398 150 393 110 390 C80 385 80 345 100 320 C130 292 170 290 215 292 C245 296 250 320 245 340 C240 362 228 366 218 350 C208 330 195 322 170 322 C140 322 125 335 132 350 C142 362 178 360 202 378 C226 394 262 396 258 408 Z";
+const carroSVG = (cor, largura) => `<svg width="${largura}" viewBox="0 0 2000 652" fill="${cor}" aria-hidden="true">${CARRO_PATHS.map(d => `<path d="${d}"/>`).join("")}<path d="${CARRO_RETRO}"/><path d="${CARRO_RETRO}" transform="translate(1945 6) scale(-1 1)"/></svg>`;
+const MARCA_IMPRESSAO = () => `<div class="marca-imp">${carroSVG("#e0161e", 120)}<div><b>ANDRIOLI VEÍCULOS</b><small>SEMINOVOS COM PROCEDÊNCIA</small></div></div>`;
+// título de todo relatório: "Andrioli Veículos - <nome do relatório> - <mês ou ano de referência>";
+// vira o título da página durante a impressão, que o Edge usa como nome do PDF
+const tituloRelatorio = (nome, referencia) => `Andrioli Veículos - ${nome} - ${referencia}`;
+const cabecalhoRelatorio = titulo => `${MARCA_IMPRESSAO()}<h1 class="r-titulo">${esc(titulo)}</h1><div class="r-sub">Gerado em ${dataBR(hojeISO())}</div>`;
+function imprimirRelatorio(titulo) {
+  const antes = document.title;
+  document.title = titulo.replace(/\//g, "-");
+  const voltar = () => { document.title = antes; window.removeEventListener("afterprint", voltar); };
+  window.addEventListener("afterprint", voltar);
+  setTimeout(() => window.print(), 50);
+}
+$("marcaCarro").innerHTML = carroSVG("#e0161e", 86);
+// ícone da janela: o carro vermelho num quadrado preto
+(() => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0b0b0c"/><g transform="translate(4 21) scale(0.028)" fill="#e0161e">${CARRO_PATHS.map(d => `<path d="${d}"/>`).join("")}<path d="${CARRO_RETRO}"/><path d="${CARRO_RETRO}" transform="translate(1945 6) scale(-1 1)"/></g></svg>`;
+  const l = document.createElement("link"); l.rel = "icon"; l.href = "data:image/svg+xml," + encodeURIComponent(svg);
+  document.head.appendChild(l);
+})();
+
+/* =================== utilidades =================== */
+const hojeISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const somarDias = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+const dataBR = iso => iso ? iso.split("-").reverse().join("/") : "";
+const fmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const moeda = v => v == null || isNaN(v) ? "" : fmt.format(v);
+const pct = v => v == null || !isFinite(v) ? "" : (v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const soma = lista => (lista || []).reduce((a, i) => a + (+i.valor || 0), 0);
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+// "1.234,56" / "1234,5" / "1234.56" / "R$ 1.234,56" → número (null se vazio, NaN se inválido)
+function lerDinheiro(txt) {
+  let s = String(txt ?? "").replace(/R\$|\s/g, "");
+  if (!s) return null;
+  if (/^-?\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s) || s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  return /^-?\d+(\.\d{1,2})?$/.test(s) ? Math.round(parseFloat(s) * 100) / 100 : NaN;
+}
+const paraCampo = v => v == null ? "" : v.toLocaleString("pt-BR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
+// valor por extenso (confere o número de zeros ao digitar: 6.000 x 60.000)
+function extenso(v) {
+  if (v == null || isNaN(v)) return "";
+  const u = ["", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"];
+  const d = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"];
+  const c = ["", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos", "setecentos", "oitocentos", "novecentos"];
+  const ate999 = n => {
+    if (n === 100) return "cem";
+    const p = [];
+    if (n >= 100) { p.push(c[Math.floor(n / 100)]); n %= 100; }
+    if (n >= 20) { p.push(d[Math.floor(n / 10)]); n %= 10; }
+    if (n) p.push(u[n]);
+    return p.join(" e ");
+  };
+  const inteiro = Math.floor(Math.abs(v)), cent = Math.round((Math.abs(v) - inteiro) * 100);
+  const mi = Math.floor(inteiro / 1e6), mil = Math.floor(inteiro / 1000) % 1000, r = inteiro % 1000;
+  // grupos [valor, texto]; liga com "e" quando o grupo seguinte é < 100 ou centena redonda (mil e um, mil e quinhentos)
+  const g = [];
+  if (mi) g.push([mi, mi === 1 ? "um milhão" : ate999(mi) + " milhões"]);
+  if (mil) g.push([mil, mil === 1 ? "mil" : ate999(mil) + " mil"]);
+  if (r) g.push([r, ate999(r)]);
+  let t = g.length ? g.map(([v, s], i) => (i ? (v < 100 || v % 100 === 0 ? " e " : " ") : "") + s).join("") : "zero";
+  t += inteiro === 1 ? " real" : (inteiro && inteiro % 1e6 === 0 ? " de reais" : " reais");
+  if (cent) t += " e " + ate999(cent) + (cent === 1 ? " centavo" : " centavos");
+  return (v < 0 ? "menos " : "") + t;
+}
+
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2600); }
+
+/* =================== contas de cada carro =================== */
+function contas(c) {
+  const reparos = soma(c.reparos), pv = soma(c.posVenda);
+  const custoTotal = (c.custo || 0) + reparos;
+  const vendido = !!(c.dataVenda && c.venda != null);
+  const saldo = vendido ? c.venda - (c.comissao || 0) - custoTotal - pv : null;
+  const investido = custoTotal + (c.comissao || 0) + pv;
+  return {
+    reparos, pv, custoTotal, vendido, saldo,
+    margem: vendido && investido ? saldo / investido : null,
+    dias: c.dataCompra ? diasEntre(c.dataCompra, c.dataVenda || hojeISO()) : null,
+    garantiaAte: vendido ? somarDias(c.dataVenda, GARANTIA_DIAS) : null,
+    emGarantia: vendido && diasEntre(hojeISO(), somarDias(c.dataVenda, GARANTIA_DIAS)) >= 0
+  };
+}
+// reparos feitos/combinados cujo preço ainda não se sabe ("a lançar"): impedem a venda até ter valor
+const reparosALancar = c => (c.reparos || []).filter(i => i.aLancar);
+const nomeCarro = c => [c.modelo, c.cor, c.ano ? String(c.ano).slice(-2) : ""].filter(Boolean).join(" ");
+
+/* =================== dados (navegador + arquivo na pasta) =================== */
+let dados = { versao: 1, atualizado: null, carros: [] };
+
+function gravar(motivo) {
+  render();
+  if (motivo) toast(motivo);
+  Nuvem.salvar(motivo);
+}
+
+/* =================== lista principal =================== */
+let aba = "estoque", ordem = { col: null, dir: 1 };
+
+const COLS = {
+  estoque: [
+    ["carro", "Carro"], ["placa", "Placa"], ["dataCompra", "Compra"], ["custo", "Valor compra", 1], ["reparos", "Reparos", 1],
+    ["custoTotal", "Custo total", 1], ["dias", "Dias em estoque", 1]
+  ],
+  garantia: [
+    ["carro", "Carro"], ["dataVenda", "Venda"], ["venda", "Valor venda", 1], ["custoTotal", "Custo total", 1], ["comissao", "Comissão", 1],
+    ["pv", "Pós-venda", 1], ["saldo", "Saldo", 1], ["margem", "Margem", 1], ["garantia", "Garantia até"], ["restam", "Dias restantes", 1]
+  ],
+  vendidos: [
+    ["carro", "Carro"], ["dataCompra", "Compra"], ["dataVenda", "Venda"], ["custoTotal", "Custo total", 1], ["venda", "Valor venda", 1],
+    ["comissao", "Comissão", 1], ["pv", "Pós-venda", 1], ["saldo", "Saldo", 1], ["margem", "Margem", 1], ["dias", "Dias", 1]
+  ],
+  todos: [
+    ["carro", "Carro"], ["situacao", "Situação"], ["dataCompra", "Compra"], ["custoTotal", "Custo total", 1], ["dataVenda", "Venda"],
+    ["venda", "Valor venda", 1], ["saldo", "Saldo", 1], ["dias", "Dias", 1]
+  ]
+};
+
+function linha(c) {
+  const k = contas(c);
+  return {
+    c, k,
+    carro: nomeCarro(c), placa: c.placa || "", situacao: !k.vendido ? "Em estoque" : k.emGarantia ? "Em garantia" : "Vendido",
+    grupo: !k.vendido ? "estoque" : k.emGarantia ? "garantia" : "vendidos",
+    restam: k.emGarantia ? diasEntre(hojeISO(), k.garantiaAte) : null,
+    dataCompra: c.dataCompra, dataVenda: c.dataVenda || "", custo: c.custo, reparos: k.reparos, custoTotal: k.custoTotal,
+    venda: c.venda, comissao: c.comissao || 0, pv: k.pv, saldo: k.saldo, margem: k.margem, dias: k.dias,
+    garantia: k.garantiaAte || ""
+  };
+}
+
+function render() {
+  document.body.dataset.modo = modo;
+  $("vCarros").hidden = modo !== "carros";
+  $("vBalanco").hidden = modo !== "balanco";
+  $("vResultado").hidden = modo !== "resultado";
+  $("vDre").hidden = modo !== "dre";
+  $("vFinanceiro").hidden = modo !== "financeiro";
+  $("vPatrimonial").hidden = modo !== "patrimonial";
+  $("vHistorico").hidden = modo !== "historico";
+  $("vUsuarios").hidden = modo !== "usuarios";
+  if (modo === "historico" || modo === "usuarios") { $("avisos").innerHTML = ""; if (modo === "historico") Historico.render(); else renderUsuarios(); return; }
+  $("bAno").hidden = false;     // DRE/balanço "por ano" escondem o ano
+  renderAvisos();
+  if (modo === "balanco") renderBalanco(); else if (modo === "resultado") renderResultado();
+  else if (modo === "dre") renderDre(); else if (modo === "financeiro") renderFinanceiro(); else if (modo === "patrimonial") renderPatrimonial(); else renderCarros();
+}
+
+function renderCarros() {
+  const busca = $("busca").value.trim().toLowerCase();
+  const todas = dados.carros.map(linha);
+  renderCartoes(todas);
+  let ls = todas.filter(l => aba === "todos" || l.grupo === aba);
+  if (busca) ls = ls.filter(l => [l.carro, l.c.marca, l.placa, l.c.obs, l.c.origem, l.c.comprador].join(" ").toLowerCase().includes(busca));
+  const col = ordem.col || (aba === "garantia" ? "restam" : aba === "vendidos" ? "dataVenda" : "dataCompra");
+  const dir = ordem.col ? ordem.dir : (aba === "estoque" || aba === "garantia" ? 1 : -1);
+  ls.sort((a, b) => { const x = a[col], y = b[col]; return (x == null) - (y == null) || (x < y ? -1 : x > y ? 1 : 0) * dir; });
+
+  const cols = COLS[aba];
+  const t = $("tabela");
+  if (!ls.length) {
+    t.innerHTML = `<tbody><tr><td class="vazio">${dados.carros.length ? "Nenhum carro aqui." : "Nenhum carro cadastrado ainda."}</td></tr></tbody>`;
+    return;
+  }
+  const cel = (l, [k, , num]) => {
+    let v = l[k];
+    if (k === "carro") {
+      let s = esc(v);
+      if (l.c.parceria) s += `<span class="selo parc" title="Comprado em parceria com outra loja">parceria ${l.c.parceriaPct ?? ""}%</span>`;
+      if (l.c.conferir) s += `<span class="selo warn" title="${esc(l.c.conferir)}">conferir</span>`;
+      const al = reparosALancar(l.c);
+      if (al.length) s += `<span class="selo bad" title="Falta o preço de: ${esc(al.map(i => i.descricao).join(", "))}. Venda bloqueada até lançar.">⚠ ${al.length > 1 ? al.length + " custos" : "custo"} a lançar</span>`;
+      return `<td>${s}</td>`;
+    }
+    if (k === "dataCompra" || k === "dataVenda") return `<td>${dataBR(v)}</td>`;
+    if (k === "garantia") return `<td>${dataBR(v)}</td>`;
+    if (k === "restam") return `<td class="n">${v ?? ""}${v != null && v <= 15 ? '<span class="selo ok">acabando</span>' : ""}</td>`;
+    if (k === "margem") return `<td class="n ${v < 0 ? "neg" : ""}">${pct(v)}</td>`;
+    if (k === "dias") return `<td class="n">${v ?? ""}${aba === "estoque" && v > 120 ? '<span class="selo bad">parado</span>' : aba === "estoque" && v > 60 ? '<span class="selo warn">atenção</span>' : ""}</td>`;
+    if (k === "saldo") return `<td class="n ${v < 0 ? "neg" : v > 0 ? "pos" : ""}">${moeda(v)}</td>`;
+    if (k === "situacao") return `<td><span class="selo ${l.grupo === "vendidos" ? "ok" : "warn"}">${l.situacao}</span></td>`;
+    return num ? `<td class="n">${moeda(v)}</td>` : `<td>${esc(v)}</td>`;
+  };
+  const total = k => ls.reduce((a, l) => a + (+l[k] || 0), 0);
+  const rodape = cols.map(([k, , num], i) => {
+    if (i === 0) return `<td>${ls.length} ${ls.length === 1 ? "veículo" : "veículos"}</td>`;
+    if (k === "dias") return `<td class="n">média ${Math.round(total("dias") / ls.length)}</td>`;
+    if (k === "restam") return "<td></td>";
+    if (k === "margem") { const inv = ls.reduce((a, l) => a + l.custoTotal + l.comissao + l.pv, 0); return `<td class="n">${pct(total("saldo") / inv)}</td>`; }
+    return num ? `<td class="n">${moeda(total(k))}</td>` : "<td></td>";
+  }).join("");
+  t.innerHTML = `<thead><tr>${cols.map(([k, r, num]) => `<th data-col="${k}" class="${num ? "n" : ""}">${r}${ordem.col === k ? (ordem.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>` +
+    `<tbody>${ls.map(l => `<tr data-id="${l.c.id}">${cols.map(c => cel(l, c)).join("")}</tr>`).join("")}</tbody>` +
+    `<tfoot><tr>${rodape}</tr></tfoot>`;
+}
+
+function renderCartoes(todas) {
+  const est = todas.filter(l => !l.k.vendido), vend = todas.filter(l => l.k.vendido);
+  const hoje = hojeISO(), mes = hoje.slice(0, 7), ano = hoje.slice(0, 4);
+  const doMes = vend.filter(l => l.dataVenda.startsWith(mes)), doAno = vend.filter(l => l.dataVenda.startsWith(ano));
+  const s = (ls, k) => ls.reduce((a, l) => a + (+l[k] || 0), 0);
+  const garantia = vend.filter(l => l.k.emGarantia);
+  const card = (rot, val, sub) => `<div class="cartao"><div class="rot">${rot}</div><div class="val">${val}</div><div class="sub">${sub || "&nbsp;"}</div></div>`;
+  $("cartoes").innerHTML =
+    card("Em estoque", est.length, moeda(s(est, "custoTotal")) + " investidos") +
+    card("Tempo médio em estoque", est.length ? Math.round(s(est, "dias") / est.length) + " dias" : "—", est.filter(l => l.dias > 120).length + " parado(s) há mais de 120 dias") +
+    card("Vendas no mês", doMes.length, "saldo " + moeda(s(doMes, "saldo"))) +
+    card("Vendas no ano (" + ano + ")", doAno.length, "saldo " + moeda(s(doAno, "saldo"))) +
+    card("Em garantia", garantia.length, GARANTIA_DIAS + " dias após a venda");
+}
+
+function renderAvisos() {
+  const a = [];
+  if (Nuvem.faltaImportar) a.push(Nuvem.dono
+    ? '<div class="aviso warn"><b>O sistema online ainda está vazio.</b> Escolha o arquivo dados-andreoli.json da “Pasta de dados” do computador: <input type="file" id="arqImportar" accept=".json"></div>'
+    : '<div class="aviso warn">O administrador ainda não enviou os dados.</div>');
+  if (modo === "balanco" || modo === "resultado") {
+    const s = salarioPendente();
+    if (s) a.push(`<div class="aviso warn">Salário do Lucas de ${s.nome} a pagar: <b>${moeda(s.valor)}</b> (já com descontos de prejuízo). <button class="btn" id="btnSalarioLucas">Lançar pagamento em ${dataBR(s.data)}</button></div>`);
+  }
+  if (modo !== "carros") {
+    const f = ((dados.balanco || {}).lancamentos || []).filter(foraDaFicha);
+    if (f.length) a.push(`<div class="aviso warn">${f.length} lançamento(s) de carro feito(s) só no livro caixa, sem ficha (${f.slice(0, 4).map(l => dataBR(l.data) + " " + esc(l.descricao)).join("; ")}${f.length > 4 ? "…" : ""}): mexem no caixa, mas não no estoque, no Resultado nem na DRE. Registre pela ficha do carro e exclua o lançamento avulso.</div>`);
+  }
+  const semPreco = modo === "carros" ? dados.carros.filter(c => reparosALancar(c).length) : [];
+  if (semPreco.length) a.push(`<div class="aviso warn" style="color:var(--bad);background:var(--bad-soft)"><span><b>Custo de reparo a lançar:</b> ${semPreco.map(c => `${esc(nomeCarro(c))} (${esc(reparosALancar(c).map(i => i.descricao).join(", "))})`).join("; ")}. Estes carros não podem ser vendidos até o valor ser registrado na ficha.</span></div>`);
+  const conf = modo === "carros" ? dados.carros.filter(c => c.conferir).length : 0;
+  if (conf) a.push(`<div class="aviso warn">${conf} carro(s) com valores para conferir (marcados com “conferir”). Abra a ficha, corrija se preciso e salve para tirar a marca.</div>`);
+  $("avisos").innerHTML = a.join("");
+  if ($("arqImportar")) $("arqImportar").onchange = ev => { if (ev.target.files[0]) Nuvem.importar(ev.target.files[0]); };
+  if ($("btnSalarioLucas")) $("btnSalarioLucas").onclick = () => {
+    const s = salarioPendente(); if (!s) return;
+    balanco().lancamentos.push({ id: novoId(), tipo: "despesa", data: s.data, categoria: "Salário Lucas", descricao: `Salário Lucas (${s.nome})`, valor: s.valor });
+    gravar(`Salário do Lucas de ${s.nome} lançado: ${moeda(s.valor)} em ${dataBR(s.data)}`);
+  };
+}
+
+/* =================== marcas (lista cadastrada, escolhida na ficha) =================== */
+const MARCAS_PADRAO = ["Chevrolet", "Citroën", "Fiat", "Ford", "Honda", "Hyundai", "Jeep", "Kia", "Mitsubishi", "Nissan", "Peugeot", "Renault", "Toyota", "Volkswagen", "Yamaha"];
+// modelo → marca, para sugerir na ficha e preencher os carros importados
+const MARCA_DO_MODELO = {
+  Volkswagen: ["gol", "fox", "spacefox", "saveiro", "polo", "golf", "voyage", "up", "jetta", "amarok", "t-cross", "virtus", "parati", "kombi"],
+  Chevrolet: ["celta", "corsa", "prisma", "onix", "classic", "vectra", "astra", "cruze", "montana", "agile", "s10", "spin", "cobalt", "tracker", "meriva", "zafira"],
+  Fiat: ["palio", "siena", "strada", "punto", "fiorino", "uno", "mobi", "argo", "cronos", "toro", "idea", "doblo", "grand siena", "weekend"],
+  Ford: ["ka", "fiesta", "focus", "fusion", "escort", "ecosport", "ranger", "courier"],
+  Renault: ["logan", "sandero", "duster", "fluence", "clio", "kwid", "captur", "megane", "scenic", "symbol"],
+  Hyundai: ["hb20", "hb20s", "tucson", "i30", "creta", "ix35", "azera"],
+  Nissan: ["versa", "march", "kicks", "sentra", "frontier", "livina"],
+  Peugeot: ["206", "207", "208", "2008", "307", "308", "408", "3008"],
+  "Citroën": ["c3", "c4", "c4 lounge", "aircross", "xsara"],
+  Toyota: ["corolla", "etios", "yaris", "hilux", "sw4"],
+  Honda: ["biz", "cg", "cg 160", "cb", "cb 300", "cb300", "hornet", "pop", "bros", "xre", "fit", "city", "civic", "hr-v", "wr-v"],
+  Yamaha: ["r3", "fazer", "factor", "lander", "crosser", "mt-03", "neo"]
+};
+function marcaDoModelo(modelo) {
+  const m = String(modelo || "").toLowerCase().trim();
+  for (const [marca, lista] of Object.entries(MARCA_DO_MODELO)) if (lista.some(x => m === x || m.startsWith(x + " "))) return marca;
+  return "";
+}
+const marcas = () => (dados.marcas = dados.marcas || MARCAS_PADRAO.slice());
+function preencherMarcas(sel, atual) {
+  const lista = marcas().slice().sort((a, b) => a.localeCompare(b, "pt-BR"));
+  if (atual && !lista.includes(atual)) lista.push(atual);
+  $(sel).innerHTML = `<option value="">— escolha —</option>` + lista.map(m => `<option>${esc(m)}</option>`).join("") + `<option value="__nova">+ Cadastrar nova marca…</option>`;
+  $(sel).value = atual || "";
+}
+$("fParceria").onclick = () => {
+  const on = $("fParceria").classList.toggle("ligado");
+  $("fcPct").hidden = !on;
+  if (on) { if (!$("fPct").value) $("fPct").value = "50"; $("fPct").focus(); $("fPct").select(); }
+  atualizarFicha();
+};
+// lista de seleção com opção de digitar um valor novo (cor, credor)
+function listaComOutro(sel, opcoes, atual, rotulo) {
+  const s = $(sel), lista = [...new Set([...opcoes, atual].filter(Boolean))];
+  s.replaceChildren(new Option("— escolha —", ""), ...lista.map(o => new Option(o, o)), new Option(rotulo, "__outro"));
+  s.value = s.dataset.atual = atual || "";
+}
+function escolherOutro(sel, pergunta) {
+  const s = $(sel);
+  if (s.value === "__outro") {
+    const t = (prompt(pergunta) || "").trim().replace(/\s+/g, " ");
+    const ja = [...s.options].find(o => o.value && o.value !== "__outro" && o.value.toLowerCase() === t.toLowerCase());
+    if (t && !ja) s.add(new Option(cap(t), cap(t)), s.options.length - 1);
+    s.value = !t ? s.dataset.atual : ja ? ja.value : cap(t);
+  }
+  s.dataset.atual = s.value;
+}
+const CORES_PADRAO = ["Branco", "Preto", "Prata", "Cinza", "Vermelho", "Azul", "Verde", "Bege", "Marrom", "Amarelo"];
+const preencherCores = atual => listaComOutro("fCor", CORES_PADRAO.concat(dados.carros.map(c => c.cor).filter(c => c && !/^(branca|preta|vermelha|amarela)$/i.test(c)).sort((a, b) => a.localeCompare(b, "pt-BR"))), atual, "+ Outra cor…");
+$("fCor").addEventListener("change", () => escolherOutro("fCor", "Qual é a cor?"));
+$("eCredor").addEventListener("change", () => escolherOutro("eCredor", "Nome do credor (banco, sócio, pessoa):"));
+$("fMarca").addEventListener("change", () => {
+  if ($("fMarca").value !== "__nova") return;
+  const nome = (prompt("Nome da nova marca:") || "").trim().replace(/\s+/g, " ");
+  if (!nome) { $("fMarca").value = editando.marca || ""; return; }
+  const existente = marcas().find(m => m.toLowerCase() === nome.toLowerCase());
+  const marca = existente || nome.split(" ").map(cap).join(" ");
+  if (!existente) { marcas().push(marca); gravar("Marca cadastrada: " + marca); }
+  preencherMarcas("fMarca", marca);
+});
+$("fModelo").addEventListener("change", () => {   // sugere a marca pelo modelo, se ainda não escolhida
+  if ($("fMarca").value) return;
+  const m = marcaDoModelo($("fModelo").value);
+  if (m) { if (!marcas().includes(m)) marcas().push(m); preencherMarcas("fMarca", m); }
+});
+// carros sem marca (importados da planilha): preenche pelo modelo
+function completarMarcas() {
+  let n = 0;
+  dados.carros.forEach(c => { if (!c.marca) { const m = marcaDoModelo(c.modelo); if (m) { c.marca = m; n++; if (!marcas().includes(m)) marcas().push(m); } } });
+  return n;
+}
+
+/* =================== ficha do carro =================== */
+let editando = null, itens = { reparos: [], posVenda: [] };
+
+function abrirFicha(c) {
+  editando = c ? structuredClone(c) : { id: novoId(), tipo: "carro", reparos: [], posVenda: [], dataCompra: hojeISO(), semCaixa: [] };
+  const e = editando;
+  $("dlgTitulo").textContent = c ? nomeCarro(c) : "Entrada de veículo";
+  preencherMarcas("fMarca", e.marca || marcaDoModelo(e.modelo));
+  $("fModelo").value = e.modelo || ""; preencherCores(e.cor); $("fAno").value = e.ano || "";
+  $("fParceria").classList.toggle("ligado", !!e.parceria); $("fcPct").hidden = !e.parceria; $("fPct").value = e.parceriaPct ?? "";
+  $("fTipo").value = e.tipo || "carro"; $("fPlaca").value = e.placa || ""; $("fKm").value = e.km != null ? e.km.toLocaleString("pt-BR") : "";
+  $("fDataCompra").value = e.dataCompra || ""; $("fCusto").value = paraCampo(e.custo); $("fOrigem").value = e.origem || "";
+  $("fDataVenda").value = e.dataVenda || ""; $("fVenda").value = paraCampo(e.venda); $("fComissao").value = paraCampo(e.comissao); $("fComprador").value = e.comprador || "";
+  $("fObs").value = e.obs || "";
+  itens = { reparos: (e.reparos || []).map(i => ({ ...i })), posVenda: (e.posVenda || []).map(i => ({ ...i })),
+    pagCompra: (e.pagCompra || []).map(i => ({ ...i })), pagVenda: (e.pagVenda || []).map(i => ({ ...i })) };
+  desenharItens("reparos"); desenharItens("posVenda"); desenharPag("compra"); desenharPag("venda");
+  $("btnExcluir").hidden = !c;
+  $("msgErro").hidden = true;
+  document.querySelectorAll("#formCarro input, #formCarro select").forEach(i => i.classList.remove("erro"));
+  if (e.conferir) mostrarErro("Conferir: " + e.conferir, true);
+  atualizarFicha();
+  $("dlgCarro").showModal();
+  if (!c) $("fModelo").focus();
+}
+
+function desenharItens(tipo) {
+  const t = $(tipo === "reparos" ? "tReparos" : "tPosVenda");
+  const lista = itens[tipo];
+  t.innerHTML = lista.length ? `<tr><td style="width:150px;font-size:12px;color:var(--muted)">Data</td><td style="font-size:12px;color:var(--muted)">Descrição</td><td style="width:150px;font-size:12px;color:var(--muted)">Valor (R$)</td>${tipo === "reparos" ? '<td style="width:95px"></td>' : ""}<td style="width:30px"></td></tr>` +
+    lista.map((i, n) => `<tr data-n="${n}"><td><input type="date" data-k="data" value="${i.data || ""}"></td><td><input data-k="descricao" value="${esc(i.descricao)}" placeholder="${tipo === "reparos" ? "ex.: pneus, funilaria, documentação" : "ex.: troca de embreagem"}"></td><td><input class="dinheiro" data-k="valor" inputmode="decimal" value="${paraCampo(i.valor)}" ${i.aLancar ? 'disabled placeholder="a lançar"' : ""}></td>${tipo === "reparos" ? `<td><label class="alancar" title="Marque se o preço ainda não é conhecido. O carro não pode ser vendido até o valor ser lançado."><input type="checkbox" data-k="aLancar" ${i.aLancar ? "checked" : ""}>A lançar</label></td>` : ""}<td><button type="button" class="x" title="Remover" data-del="${n}">×</button></td></tr>`).join("")
+    : `<tr><td style="color:var(--muted);font-size:13px">Nenhum lançamento.</td></tr>`;
+  t.oninput = ev => {
+    const tr = ev.target.closest("tr[data-n]"); if (!tr) return;
+    const i = lista[+tr.dataset.n], k = ev.target.dataset.k;
+    if (k === "aLancar") {
+      if (ev.target.checked) { i.aLancar = true; i.valor = null; }
+      else {
+        delete i.aLancar;
+        // já estava salvo como "a lançar": a despesa entra no caixa no dia em que o preço é registrado
+        if (reparosALancar(editando).some(x => x.id === i.id)) i.data = hojeISO();
+      }
+      const n = tr.dataset.n; desenharItens(tipo); atualizarFicha();
+      if (!i.aLancar) t.querySelector(`tr[data-n="${n}"] input[data-k="valor"]`).focus();
+      return;
+    }
+    i[k] = k === "valor" ? lerDinheiro(ev.target.value) : ev.target.value;
+    ev.target.classList.toggle("erro", k === "valor" && (i.valor == null || isNaN(i.valor) || i.valor <= 0) && ev.target.value !== "");
+    atualizarFicha();
+  };
+  t.onclick = ev => {
+    const n = ev.target.dataset.del; if (n == null) return;
+    const i = lista[+n];
+    if ((i.valor || i.descricao) && !confirm(`Remover o lançamento “${i.descricao || "sem descrição"}” (${moeda(i.valor) || "sem valor"})?`)) return;
+    lista.splice(+n, 1); desenharItens(tipo); atualizarFicha();
+  };
+}
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+  const tipo = b.dataset.add;
+  itens[tipo].push({ id: novoId(), data: tipo === "reparos" ? hojeISO() : ($("fDataVenda").value && hojeISO() < $("fDataVenda").value ? $("fDataVenda").value : hojeISO()), descricao: "", valor: null });
+  desenharItens(tipo);
+  const ins = $(tipo === "reparos" ? "tReparos" : "tPosVenda").querySelectorAll('input[data-k="descricao"]');
+  ins[ins.length - 1].focus();
+});
+
+/* forma de pagamento da compra e da venda (a prazo): cada linha = tipo, valor, vencimento, descrição.
+   Lista vazia = à vista na data. Parcelas abertas vão para "A receber"/"A pagar" (tela Financeiro);
+   o livro caixa só recebe o dinheiro quando a parcela é marcada como recebida/paga. */
+const PAG_TIPOS = {
+  compra: [["avista", "À vista"], ["parcela", "Parcela a pagar"], ["troca", "Carro dado na troca"]],
+  venda: [["avista", "À vista (dinheiro, Pix, TED)"], ["parcela", "Parcela da loja (promissória/boleto)"], ["financiamento", "Financiamento bancário do cliente"], ["cartao", "Cartão"], ["troca", "Carro recebido na troca"]]
+};
+const ROT_PAG = Object.fromEntries([...PAG_TIPOS.compra, ...PAG_TIPOS.venda]);
+const lista_pag = lado => itens[lado === "compra" ? "pagCompra" : "pagVenda"];
+function situacaoPag(i, lado) {
+  if (i.tipo === "avista") return "";
+  if (i.tipo === "troca") return lado === "venda" && i.trocaCarroId ? '<span class="selo ok">ficha criada</span>' : "";
+  if (i.perda) return `<span class="selo bad">perda ${dataBR(i.perda)}</span>`;
+  const q = lado === "compra" ? i.pago : i.recebido;
+  if (q) return `<span class="selo ok">${lado === "compra" ? "pago" : "recebido"} ${dataBR(q)}${i.valorQuitado != null && Math.abs(i.valorQuitado - i.valor) > 0.004 ? " · " + moeda(i.valorQuitado) : ""}</span>`;
+  return i.vencimento && i.vencimento < hojeISO() ? '<span class="selo bad">atrasado</span>' : '<span class="selo warn">em aberto</span>';
+}
+function desenharPag(lado) {
+  const t = $(lado === "compra" ? "tPagCompra" : "tPagVenda"), lista = lista_pag(lado);
+  const tipos = PAG_TIPOS[lado].filter(([k]) => lado === "venda" || k !== "troca");
+  t.innerHTML = lista.length ? `<tr><td style="width:210px;font-size:12px;color:var(--muted)">Tipo</td><td style="width:130px;font-size:12px;color:var(--muted)">Valor (R$)</td><td style="width:140px;font-size:12px;color:var(--muted)">Data / vencimento</td><td style="font-size:12px;color:var(--muted)">Descrição</td><td></td><td style="width:30px"></td></tr>` +
+    lista.map((i, n) => `<tr data-n="${n}">
+      <td>${i.tipo === "troca" && lado === "compra" ? "Carro dado na troca" : `<select data-k="tipo">${tipos.map(([k, r]) => `<option value="${k}" ${i.tipo === k ? "selected" : ""}>${r}</option>`).join("")}</select>`}</td>
+      <td><input class="dinheiro" data-k="valor" inputmode="decimal" value="${paraCampo(i.valor)}"></td>
+      <td><input type="date" data-k="vencimento" value="${i.vencimento || ""}"></td>
+      <td><input data-k="descricao" value="${esc(i.descricao || "")}" placeholder="${i.tipo === "troca" ? "carro recebido, ex.: Gol 2012 prata" : i.tipo === "avista" ? "opcional" : "ex.: parcela 1/5, banco"}"></td>
+      <td class="st">${situacaoPag(i, lado)}</td>
+      <td><button type="button" class="x" title="Remover" data-del="${n}">×</button></td></tr>`).join("")
+    : "";
+  t.oninput = t.onchange = ev => {
+    const tr = ev.target.closest("tr[data-n]"); if (!tr || !ev.target.dataset.k) return;
+    const i = lista[+tr.dataset.n], k = ev.target.dataset.k;
+    i[k] = k === "valor" ? lerDinheiro(ev.target.value) : ev.target.value;
+    if (k === "tipo") desenharPag(lado);
+    atualizarFicha();
+  };
+  t.onclick = ev => {
+    const n = ev.target.dataset.del; if (n == null) return;
+    const i = lista[+n];
+    if ((i.recebido || i.pago) && !confirm("Esta parcela já foi quitada e está no livro caixa. Remover mesmo assim (o lançamento sai do caixa)?")) return;
+    if (i.trocaCarroId) { alert("Este pagamento criou a ficha do carro recebido na troca. Exclua aquela ficha primeiro, se for o caso."); return; }
+    lista.splice(+n, 1); desenharPag(lado); atualizarFicha();
+  };
+}
+document.querySelectorAll("[data-addpag]").forEach(b => b.onclick = () => {
+  const lado = b.dataset.addpag, lista = lista_pag(lado);
+  const total = lerDinheiro($(lado === "compra" ? "fCusto" : "fVenda").value) || 0;
+  const falta = r2(total - lista.reduce((a, i) => a + (+i.valor || 0), 0));
+  const base = $(lado === "compra" ? "fDataCompra" : "fDataVenda").value || hojeISO();
+  lista.push({ id: novoId(), tipo: lista.length ? "parcela" : "avista", valor: falta > 0 ? falta : null, vencimento: base, descricao: "" });
+  desenharPag(lado); atualizarFicha();
+});
+function somaPag(lado) {
+  const lista = lista_pag(lado), el = $(lado === "compra" ? "sPagCompra" : "sPagVenda");
+  if (!lista.length) { el.textContent = ""; return; }
+  const total = lerDinheiro($(lado === "compra" ? "fCusto" : "fVenda").value) || 0;
+  const s = r2(lista.reduce((a, i) => a + (+i.valor || 0), 0)), d = r2(total - s);
+  el.innerHTML = `soma ${moeda(s)} de ${moeda(total)}` + (Math.abs(d) > 0.004 ? ` · <b class="neg">${d > 0 ? "faltam " + moeda(d) : "sobram " + moeda(-d)}</b>` : ' · <span class="pos">confere</span>');
+}
+
+function lerFicha() {
+  return {
+    ...editando,
+    marca: $("fMarca").value === "__nova" ? "" : $("fMarca").value,
+    modelo:cap($("fModelo").value.trim().replace(/\s+/g, " ")),
+    cor: cap($("fCor").value.trim()),
+    ano: $("fAno").value.trim() ? +$("fAno").value.trim() : null,
+    tipo: $("fTipo").value,
+    parceria: $("fParceria").classList.contains("ligado"),
+    parceriaPct: $("fParceria").classList.contains("ligado") && $("fPct").value.trim() ? +$("fPct").value.replace(",", ".") : null,
+    placa: $("fPlaca").value.toUpperCase().replace(/[^A-Z0-9]/g, ""),
+    km: $("fKm").value.trim() ? +$("fKm").value.replace(/\D/g, "") : null,
+    dataCompra: $("fDataCompra").value, custo: lerDinheiro($("fCusto").value), origem: $("fOrigem").value.trim(),
+    dataVenda: $("fDataVenda").value, venda: lerDinheiro($("fVenda").value), comissao: lerDinheiro($("fComissao").value), comprador: $("fComprador").value.trim(),
+    obs: $("fObs").value.trim(),
+    reparos: itens.reparos.filter(i => i.valor || i.descricao || i.aLancar),
+    posVenda: itens.posVenda.filter(i => i.valor || i.descricao),
+    pagCompra: itens.pagCompra.filter(i => i.valor || i.descricao),
+    pagVenda: itens.pagVenda.filter(i => i.valor || i.descricao)
+  };
+}
+
+function atualizarFicha() {
+  document.querySelectorAll(".extenso").forEach(e => { const v = lerDinheiro($(e.dataset.de).value); e.textContent = v == null ? "" : isNaN(v) ? "valor inválido" : extenso(v); });
+  const c = lerFicha(), k = contas(c);
+  $("fsPosVenda").hidden = !c.dataVenda && !itens.posVenda.length;
+  somaPag("compra"); somaPag("venda");
+  const al = reparosALancar(c);
+  $("vendaBloq").hidden = !al.length;
+  $("vendaBloq").textContent = al.length ? `Venda bloqueada: falta lançar o valor de ${al.map(i => i.descricao || "reparo sem descrição").join(", ")}. Em “Reparos e preparação”, desmarque “A lançar” e informe o preço.` : "";
+  const bloco = (r, v, cls) => `<div><span>${r}</span><b class="${cls || ""}">${v}</b></div>`;
+  $("resumoFicha").innerHTML =
+    bloco("Reparos", moeda(k.reparos) + (al.length ? ` <small class="neg">+ ${al.length} a lançar</small>` : "")) + bloco("Custo total", moeda(k.custoTotal)) +
+    bloco(k.vendido ? "Dias em estoque" : "Dias no pátio", k.dias ?? "—") +
+    (k.vendido ? bloco("Saldo do carro", moeda(k.saldo), k.saldo < 0 ? "neg" : "pos") + bloco("Margem", pct(k.margem)) +
+      bloco("Garantia", k.emGarantia ? "até " + dataBR(k.garantiaAte) : "encerrada") : "");
+}
+$("formCarro").addEventListener("input", ev => { if (!ev.target.closest(".itens")) { ev.target.classList.remove("erro"); atualizarFicha(); } });
+
+function mostrarErro(t, aviso) { const m = $("msgErro"); m.textContent = t; m.hidden = false; m.style.color = aviso ? "var(--warn)" : ""; }
+
+function validar(c) {
+  const erros = [], marcar = id => $(id).classList.add("erro");
+  const hoje = hojeISO(), anoAtual = +hoje.slice(0, 4);
+  if (!c.marca) { erros.push("Escolha a marca."); marcar("fMarca"); }
+  if (!c.modelo) { erros.push("Informe o modelo."); marcar("fModelo"); }
+  if (c.parceria && !(c.parceriaPct > 0 && c.parceriaPct < 100)) { erros.push("Parceria: informe quantos % do carro são nossos (1 a 99)."); marcar("fPct"); }
+  if (!c.ano || c.ano < 1950 || c.ano > anoAtual + 1) { erros.push(`Ano inválido (entre 1950 e ${anoAtual + 1}).`); marcar("fAno"); }
+  if (c.placa && !/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(c.placa)) { erros.push("Placa inválida (ABC1234 ou ABC1D23)."); marcar("fPlaca"); }
+  if (c.placa && dados.carros.some(o => o.id !== c.id && o.placa === c.placa && !contas(o).vendido)) { erros.push("Já existe um carro em estoque com esta placa."); marcar("fPlaca"); }
+  if (!c.dataCompra) { erros.push("Informe a data da compra."); marcar("fDataCompra"); }
+  else if (c.dataCompra > hoje) { erros.push("A data da compra está no futuro."); marcar("fDataCompra"); }
+  if (c.custo == null || isNaN(c.custo) || c.custo <= 0) { erros.push("Informe o valor de compra."); marcar("fCusto"); }
+  const temVenda = c.dataVenda || c.venda != null;
+  if (temVenda) {
+    if (!c.dataVenda) { erros.push("Informe a data da venda (ou apague o valor de venda)."); marcar("fDataVenda"); }
+    if (c.venda == null || isNaN(c.venda) || c.venda <= 0) { erros.push("Informe o valor de venda (ou apague a data da venda)."); marcar("fVenda"); }
+    if (c.dataVenda && c.dataCompra && c.dataVenda < c.dataCompra) { erros.push("A venda está antes da compra."); marcar("fDataVenda"); }
+    if (c.dataVenda > hoje) { erros.push("A data da venda está no futuro."); marcar("fDataVenda"); }
+  }
+  if (c.comissao != null && (isNaN(c.comissao) || c.comissao < 0)) { erros.push("Comissão inválida."); marcar("fComissao"); }
+  if (c.comissao && !temVenda) { erros.push("Comissão lançada sem venda."); marcar("fComissao"); }
+  [["reparos", "Reparo"], ["posVenda", "Pós-venda"]].forEach(([k, r]) => c[k].forEach((i, n) => {
+    if (!i.aLancar && (i.valor == null || isNaN(i.valor) || i.valor <= 0)) erros.push(`${r} ${n + 1}: valor inválido.`);
+    if (!i.data) erros.push(`${r} ${n + 1}: sem data.`);
+    if (!i.descricao.trim()) erros.push(`${r} ${n + 1}: sem descrição.`);
+  }));
+  if (temVenda && reparosALancar(c).length) erros.push(`O carro não pode ser vendido com custo de reparo a lançar (${reparosALancar(c).map(i => i.descricao.trim() || "sem descrição").join(", ")}): registre o valor primeiro.`);
+  // formas de pagamento: somam o valor da compra/venda; cada linha com valor e data
+  [["pagCompra", "compra", c.custo], ["pagVenda", "venda", c.venda]].forEach(([k, r, total]) => {
+    const l = c[k] || [];
+    if (!l.length) return;
+    if (k === "pagVenda" && !temVenda) { erros.push("Forma de pagamento da venda sem venda."); return; }
+    l.forEach((i, n) => {
+      if (i.valor == null || isNaN(i.valor) || i.valor <= 0) erros.push(`Pagamento da ${r} ${n + 1}: valor inválido.`);
+      if (!i.vencimento) erros.push(`Pagamento da ${r} ${n + 1}: sem data.`);
+      if (i.tipo === "troca" && k === "pagVenda" && !(i.descricao || "").trim()) erros.push(`Pagamento da venda ${n + 1}: descreva o carro recebido na troca.`);
+    });
+    const s = r2(l.reduce((a, i) => a + (+i.valor || 0), 0));
+    if (total > 0 && Math.abs(s - total) > 0.004) erros.push(`A forma de pagamento da ${r} soma ${moeda(s)}, mas o valor da ${r} é ${moeda(total)}.`);
+  });
+  return erros;
+}
+
+// valores fora do comum: pede confirmação (pega zero a mais/a menos)
+function estranhos(c) {
+  const a = [], k = contas(c);
+  const custos = dados.carros.filter(o => o.id !== c.id && o.tipo === c.tipo && o.custo > 0).map(o => o.custo).sort((x, y) => x - y);
+  const med = custos.length >= 4 ? custos[Math.floor(custos.length / 2)] : null;
+  if (med && c.custo < med / 4) a.push(`Valor de compra ${moeda(c.custo)} é bem menor que o normal (mediana ${moeda(med)}).`);
+  if (med && c.custo > med * 4) a.push(`Valor de compra ${moeda(c.custo)} é bem maior que o normal (mediana ${moeda(med)}).`);
+  c.reparos.forEach(i => { if (i.valor > c.custo * 0.6) a.push(`Reparo “${i.descricao}” de ${moeda(i.valor)} passa de 60% do valor de compra.`); });
+  if (k.vendido && k.saldo < 0) a.push(`Este carro fica com prejuízo de ${moeda(-k.saldo)}.`);
+  if (k.vendido && k.margem > 0.6) a.push(`Margem de ${pct(k.margem)} — bem acima do normal.`);
+  if (c.comissao > (c.venda || 0) * 0.1) a.push(`Comissão de ${moeda(c.comissao)} passa de 10% da venda.`);
+  return a;
+}
+
+$("formCarro").addEventListener("submit", ev => {
+  ev.preventDefault();
+  document.querySelectorAll("#formCarro input, #formCarro select").forEach(i => i.classList.remove("erro"));
+  const c = lerFicha();
+  const erros = validar(c);
+  if (erros.length) { mostrarErro(erros.join(" ")); return; }
+  const a = estranhos(c);
+  if (a.length && !confirm("Confira antes de salvar:\n\n• " + a.join("\n• ") + "\n\nSalvar assim mesmo?")) return;
+  if (assinaturaFechada(dados.carros.find(o => o.id === c.id)) !== assinaturaFechada(c)) { avisoFechado(); return; }
+  delete c.conferir;
+  const i = dados.carros.findIndex(o => o.id === c.id);
+  const novo = i < 0;
+  const vendeuAgora = !novo && !contas(dados.carros[i]).vendido && contas(c).vendido;
+  if (novo) dados.carros.push(c); else dados.carros[i] = c;
+  // carro recebido na troca: vira uma ficha de entrada (custo = valor da troca, pago com a troca, sem caixa)
+  const trocas = [];
+  (c.pagVenda || []).forEach(p => {
+    if (p.tipo !== "troca") return;
+    const existente = p.trocaCarroId && dados.carros.find(o => o.id === p.trocaCarroId);
+    if (existente) {      // mantém valor e data da ficha da troca iguais ao pagamento
+      existente.custo = p.valor; existente.dataCompra = c.dataVenda;
+      existente.pagCompra = [{ id: (existente.pagCompra && existente.pagCompra[0] && existente.pagCompra[0].id) || novoId(), tipo: "troca", valor: p.valor, vencimento: c.dataVenda, descricao: "Troca na venda de " + nomeCarro(c), trocaDe: c.id }];
+      sincronizarCaixa(existente);
+      return;
+    }
+    const t = { id: novoId(), tipo: "carro", marca: marcaDoModelo((p.descricao || "").split(" ")[0]), modelo: cap((p.descricao || "Carro da troca").trim()), cor: "", ano: null, placa: "", km: null,
+      dataCompra: c.dataVenda, custo: p.valor, origem: c.comprador || "", reparos: [], posVenda: [], semCaixa: [],
+      pagCompra: [{ id: novoId(), tipo: "troca", valor: p.valor, vencimento: c.dataVenda, descricao: "Troca na venda de " + nomeCarro(c), trocaDe: c.id }],
+      obs: "Recebido na troca da venda de " + nomeCarro(c) + " em " + dataBR(c.dataVenda) + ".",
+      conferir: "Carro recebido na troca: complete marca, modelo, cor, ano e placa." };
+    dados.carros.push(t); p.trocaCarroId = t.id; trocas.push(t);
+  });
+  const s = sincronizarCaixa(c);
+  $("dlgCarro").close();
+  gravar((novo ? "Entrada registrada: " + nomeCarro(c) : vendeuAgora ? "Venda registrada: " + nomeCarro(c) : "Salvo: " + nomeCarro(c)) + resumoCaixa(s) +
+    (trocas.length ? ` · ficha criada para o carro da troca (${trocas.map(nomeCarro).join(", ")}) — complete os dados` : ""));
+});
+$("btnExcluir").onclick = () => {
+  const c = dados.carros.find(o => o.id === editando.id); if (!c) return;
+  if (bloqueado(c.dataCompra)) { avisoFechado(); return; }
+  const nl = balanco().lancamentos.filter(l => l.carro === c.id).length;
+  if (!confirm(`Excluir ${nomeCarro(c)} e todos os seus lançamentos${nl ? ` (inclusive ${nl} no livro caixa)` : ""}? Isto não pode ser desfeito.`)) return;
+  dados.carros = dados.carros.filter(o => o.id !== c.id);
+  const s = sincronizarCaixa({ id: c.id, apagar: true });
+  $("dlgCarro").close();
+  gravar("Excluído: " + nomeCarro(c) + resumoCaixa(s));
+};
+
+/* =================== ficha → livro caixa ===================
+   Compra, reparos, venda, comissão e pós-venda da ficha viram lançamentos do livro caixa,
+   ligados ao carro (carro = id, ref = qual parte). Ao salvar a ficha eles são criados,
+   atualizados ou apagados para ficar igual à ficha. Partes que já estavam no livro caixa
+   antes da ligação (vindas da planilha) ficam em c.semCaixa e não são lançadas de novo. */
+function partesDoCarro(c, todas) {
+  const nome = nomeCarro(c), p = [];
+  const jaNoCaixa = new Set(todas ? [] : c.semCaixa || []);   // compra/venda vindas da planilha já estão no caixa
+  // diferença entre o valor quitado e o da parcela: juros/multa ou desconto/taxa → resultado financeiro
+  const dif = (i, ref, quando, receber, rot) => {
+    const d = r2((i.valorQuitado ?? i.valor) - i.valor);
+    if (Math.abs(d) < 0.005) return;
+    const ganho = receber ? d > 0 : d < 0;
+    p.push({ ref, tipo: ganho ? "receita" : "despesa", categoria: ganho ? "Receitas financeiras" : "Despesas financeiras", data: quando,
+      descricao: `${ganho ? (receber ? "Juros recebidos" : "Desconto obtido") : (receber ? "Desconto/taxa" : "Juros pagos")} – ${rot} ${nome}`, valor: Math.abs(d) });
+  };
+  if (c.dataCompra && c.custo > 0) {
+    if (!(c.pagCompra || []).length) p.push({ ref: "compra", tipo: "despesa", categoria: "CM", data: c.dataCompra, descricao: "Compra " + nome, valor: c.custo });
+    else if (!jaNoCaixa.has("compra")) c.pagCompra.forEach((i, n) => {
+      if (i.tipo === "troca") return;                       // pago com outro carro: não passa pelo caixa
+      const quando = i.tipo === "avista" ? (i.vencimento || c.dataCompra) : i.pago;
+      if (!quando) return;                                  // parcela em aberto: está em "A pagar"
+      p.push({ ref: "pag:" + i.id, tipo: "despesa", categoria: "CM", data: quando, descricao: `Compra ${nome}${c.pagCompra.length > 1 ? ` (${n + 1}/${c.pagCompra.length})` : ""}`, valor: i.valor });
+      if (i.tipo !== "avista") dif(i, "jpag:" + i.id, quando, false, "compra");
+    });
+  }
+  (c.reparos || []).forEach(i => !i.aLancar && p.push({ ref: "rep:" + i.id, tipo: "despesa", categoria: "CM", data: i.data, descricao: `${i.descricao} – ${nome}`, valor: i.valor }));
+  if (contas(c).vendido) {
+    if (!(c.pagVenda || []).length) p.push({ ref: "venda", tipo: "receita", categoria: "", data: c.dataVenda, descricao: "Venda " + nome, valor: c.venda });
+    else if (!jaNoCaixa.has("venda")) c.pagVenda.forEach((i, n) => {
+      if (i.tipo === "troca" || i.perda) return;           // troca vira outra ficha; perda não entra no caixa
+      const quando = i.tipo === "avista" ? (i.vencimento || c.dataVenda) : i.recebido;
+      if (!quando) return;                                  // em aberto: está em "A receber"
+      p.push({ ref: "rec:" + i.id, tipo: "receita", categoria: "", data: quando, descricao: `Venda ${nome} – ${i.tipo === "avista" ? "à vista" : ROT_PAG[i.tipo].toLowerCase()}${i.descricao ? " " + i.descricao : ""}`, valor: i.valor });
+      if (i.tipo !== "avista") dif(i, "jrec:" + i.id, quando, true, "venda");
+    });
+    if (c.comissao > 0) p.push({ ref: "comissao", tipo: "despesa", categoria: "Operacional", data: c.dataVenda, descricao: "Comissão " + nome, valor: c.comissao });
+  }
+  (c.posVenda || []).forEach(i => p.push({ ref: "pv:" + i.id, tipo: "despesa", categoria: "Garantia", data: i.data, descricao: `${i.descricao} – ${nome}`, valor: i.valor }));
+  if (todas) return p;
+  const fora = new Set(c.semCaixa || []);
+  return p.filter(x => !fora.has(x.ref));
+}
+function sincronizarCaixa(c) {
+  const b = balanco(), quer = c.apagar ? [] : partesDoCarro(c);
+  const atuais = b.lancamentos.filter(l => l.carro === c.id);
+  const s = { novos: 0, alterados: 0, removidos: 0 };
+  quer.forEach(p => {
+    const l = atuais.find(x => x.ref === p.ref);
+    if (!l) { b.lancamentos.push({ id: novoId(), carro: c.id, ...p }); s.novos++; }
+    else if (["tipo", "categoria", "data", "descricao", "valor"].some(k => l[k] !== p[k])) { Object.assign(l, p); s.alterados++; }
+  });
+  const sobra = new Set(atuais.filter(l => !quer.some(p => p.ref === l.ref)).map(l => l.id));
+  if (sobra.size) { b.lancamentos = b.lancamentos.filter(l => !sobra.has(l.id)); s.removidos = sobra.size; }
+  return s;
+}
+const resumoCaixa = s => {
+  const p = [];
+  if (s.novos) p.push(`${s.novos} lançado${s.novos > 1 ? "s" : ""}`);
+  if (s.alterados) p.push(`${s.alterados} atualizado${s.alterados > 1 ? "s" : ""}`);
+  if (s.removidos) p.push(`${s.removidos} removido${s.removidos > 1 ? "s" : ""}`);
+  return p.length ? " · livro caixa: " + p.join(", ") : "";
+};
+// parcelas em aberto numa data: clientes a receber (vendas) e fornecedores a pagar (compras)
+function abertosEm(data) {
+  let receber = 0, pagar = 0;
+  dados.carros.forEach(c => {
+    const fora = c.semCaixa || [];
+    if (contas(c).vendido && c.dataVenda <= data && !fora.includes("venda"))
+      (c.pagVenda || []).forEach(i => {
+        if (i.tipo === "avista" || i.tipo === "troca") return;
+        if ((i.recebido && i.recebido <= data) || (i.perda && i.perda <= data)) return;
+        receber += +i.valor || 0;
+      });
+    if (c.dataCompra && c.dataCompra <= data && !fora.includes("compra"))
+      (c.pagCompra || []).forEach(i => { if (i.tipo === "parcela" && !(i.pago && i.pago <= data)) pagar += +i.valor || 0; });
+  });
+  return { receber: r2(receber), pagar: r2(pagar) };
+}
+/* =================== tela Financeiro: a receber e a pagar =================== */
+function parcelasAbertas(lado, comQuitadas) {
+  const r = [];
+  dados.carros.forEach(c => {
+    const fora = c.semCaixa || [];
+    const lista = lado === "receber" ? (contas(c).vendido && !fora.includes("venda") ? c.pagVenda || [] : []) : (!fora.includes("compra") ? c.pagCompra || [] : []);
+    lista.forEach((i, n) => {
+      if (lado === "receber" ? i.tipo === "avista" || i.tipo === "troca" : i.tipo !== "parcela") return;
+      const quitada = lado === "receber" ? i.recebido || i.perda : i.pago;
+      if (quitada && !comQuitadas) return;
+      r.push({ c, i, n, total: lista.length, quitada });
+    });
+  });
+  return r.sort((a, b) => (!!a.quitada - !!b.quitada) || ((a.i.vencimento || "") < (b.i.vencimento || "") ? -1 : 1));
+}
+function lerDataBR(t, padrao) {
+  t = (t || "").trim(); if (!t) return padrao;
+  const m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) return null;
+  const iso = `${m[3]}-${pad2(+m[2])}-${pad2(+m[1])}`;
+  return isNaN(Date.parse(iso)) ? null : iso;
+}
+function renderFinanceiro() {
+  const hoje = hojeISO(), em30 = somarDias(hoje, 30), todas = $("fQuitadas").checked;
+  const rec = parcelasAbertas("receber", todas).map(x => ({ ...x, venc: x.i.vencimento, valor: x.i.valor }));
+  const pag = parcelasAbertas("pagar", todas).map(x => ({ ...x, venc: x.i.vencimento, valor: x.i.valor }))
+    .concat(parcelasEmprestimos(todas)).sort((a, b) => (!!a.quitada - !!b.quitada) || (a.venc < b.venc ? -1 : 1));
+  const abertas = l => l.filter(x => !x.quitada);
+  const soma = (l, f) => r2(l.filter(f || (() => true)).reduce((a, x) => a + x.valor, 0));
+  const atras = x => x.venc < hoje, prox = x => x.venc >= hoje && x.venc <= em30;
+  const card = (rot, val, sub, cls) => `<div class="cartao"><div class="rot">${rot}</div><div class="val ${cls || ""}">${val}</div><div class="sub">${sub || "&nbsp;"}</div></div>`;
+  $("fCartoes").innerHTML =
+    card("A receber", moeda(soma(abertas(rec))), abertas(rec).length + " parcela(s)") +
+    card("Recebimentos atrasados", moeda(soma(abertas(rec), atras)), abertas(rec).filter(atras).length + " parcela(s)", soma(abertas(rec), atras) ? "neg" : "") +
+    card("A receber em 30 dias", moeda(soma(abertas(rec), prox))) +
+    card("A pagar", moeda(soma(abertas(pag))), abertas(pag).length + " parcela(s)") +
+    card("Pagamentos atrasados", moeda(soma(abertas(pag), atras)), "", soma(abertas(pag), atras) ? "neg" : "");
+  const tabela = (id, l, lado) => {
+    $(id).innerHTML = l.length ? `<thead><tr><th>Vencimento</th><th>Carro</th><th>${lado === "receber" ? "Cliente" : "Vendedor / credor"}</th><th>Forma</th><th>Descrição</th><th class="n">Valor</th><th>Situação</th><th></th></tr></thead><tbody>` +
+      l.map(x => x.emp ? `<tr class="${!x.quitada && x.venc < hoje ? "atrasado" : ""}" data-emp="${x.emp.id}" data-parc="${x.p.n}">
+        <td>${dataBR(x.venc)}</td><td>—</td><td>${esc(x.emp.credor)}</td><td>Empréstimo</td>
+        <td>Parcela ${x.p.n}/${x.emp.parcelas.length} <small style="color:var(--muted)">(amortização ${moeda(x.p.amort)} + juros ${moeda(x.p.juros)})</small></td>
+        <td class="n">${moeda(x.valor)}</td><td>${x.p.pago ? `<span class="selo ok">pago ${dataBR(x.p.pago)}${x.p.valorPago != null && Math.abs(x.p.valorPago - x.p.valor) > 0.004 ? " · " + moeda(x.p.valorPago) : ""}</span>` : x.venc < hoje ? '<span class="selo bad">atrasado</span>' : '<span class="selo warn">em aberto</span>'}</td>
+        <td style="white-space:nowrap">${x.quitada ? `<button class="btn" data-acao="desfazer">Desfazer</button>` : `<button class="btn primario" data-acao="quitar">Pagar</button>`}</td></tr>`
+      : `<tr class="${!x.quitada && x.i.vencimento < hoje ? "atrasado" : ""}" data-carro="${x.c.id}" data-item="${x.i.id}" data-lado="${lado}">
+        <td>${dataBR(x.i.vencimento)}</td><td>${esc(nomeCarro(x.c))}</td><td>${esc(lado === "receber" ? x.c.comprador : x.c.origem)}</td>
+        <td>${ROT_PAG[x.i.tipo]}</td><td>${esc(x.i.descricao || "")}${x.total > 1 ? ` <small style="color:var(--muted)">(${x.n + 1}/${x.total})</small>` : ""}</td>
+        <td class="n">${moeda(x.i.valor)}</td><td>${situacaoPag(x.i, lado === "receber" ? "venda" : "compra")}</td>
+        <td style="white-space:nowrap">${x.quitada ? `<button class="btn" data-acao="desfazer">Desfazer</button>`
+          : `<button class="btn primario" data-acao="quitar">${lado === "receber" ? "Receber" : "Pagar"}</button>${lado === "receber" ? ` <button class="btn perigo" data-acao="perda">Perda</button>` : ""}`}</td></tr>`).join("") +
+      `</tbody><tfoot><tr><td colspan="5">${l.length} parcela(s)</td><td class="n">${moeda(soma(l))}</td><td colspan="2"></td></tr></tfoot>`
+      : `<tbody><tr><td class="vazio">Nada ${lado === "receber" ? "a receber" : "a pagar"}.</td></tr></tbody>`;
+  };
+  tabela("tReceber", rec, "receber"); tabela("tPagar", pag, "pagar");
+  renderEmprestimos();
+  renderRecorrentes();
+}
+$("fQuitadas").onchange = () => render();
+$("vFinanceiro").onclick = ev => {
+  const b = ev.target.closest("[data-acao]");
+  const te = ev.target.closest("tr[data-emp]");
+  if (te) { const e = emprestimos().find(x => x.id === te.dataset.emp); if (!e) return; if (b) acaoParcelaEmp(e, +te.dataset.parc, b.dataset.acao); else abrirEmp(e); return; }
+  const tr = ev.target.closest("tr[data-item]");
+  if (!tr) return;
+  const c = dados.carros.find(x => x.id === tr.dataset.carro); if (!c) return;
+  const receber = tr.dataset.lado === "receber", lista = receber ? c.pagVenda : c.pagCompra;
+  const i = lista.find(x => x.id === tr.dataset.item); if (!i) return;
+  if (!b) { abrirFicha(c); return; }
+  const acao = b.dataset.acao, oQue = receber ? "recebida" : "paga";
+  if (acao === "desfazer" && bloqueado(i.recebido || i.pago || i.perda)) { avisoFechado(); return; }
+  if (acao === "quitar") {
+    const d = lerDataBR(prompt(`Data em que a parcela foi ${oQue} (dd/mm/aaaa):`, dataBR(hojeISO())), hojeISO());
+    if (!d) { alert("Data inválida."); return; }
+    if (d > hojeISO()) { alert("A data está no futuro."); return; }
+    if (bloqueado(d)) { avisoFechado(); return; }
+    const t = prompt(`Valor ${oQue} (R$). A diferença para ${moeda(i.valor)} vai para ${receber ? "juros recebidos / desconto concedido" : "juros pagos / desconto obtido"}:`, paraCampo(i.valor));
+    if (t === null) return;
+    const v = lerDinheiro(t); if (v == null || isNaN(v) || v <= 0) { alert("Valor inválido."); return; }
+    if (receber) i.recebido = d; else i.pago = d;
+    i.valorQuitado = v;
+  } else if (acao === "perda") {
+    if (!confirm(`Baixar como PERDA a parcela de ${moeda(i.valor)} (${nomeCarro(c)})? Ela vira despesa do mês e desconta o resultado da operação.`)) return;
+    const d = lerDataBR(prompt("Data da baixa (dd/mm/aaaa):", dataBR(hojeISO())), hojeISO());
+    if (!d) { alert("Data inválida."); return; }
+    if (bloqueado(d)) { avisoFechado(); return; }
+    i.perda = d;
+  } else if (acao === "desfazer") {
+    if (!confirm("Voltar esta parcela para em aberto? O lançamento sai do livro caixa.")) return;
+    delete i.recebido; delete i.pago; delete i.perda; delete i.valorQuitado;
+  }
+  const s = sincronizarCaixa(c);
+  gravar((acao === "quitar" ? `Parcela ${oQue}` : acao === "perda" ? "Parcela baixada como perda" : "Parcela reaberta") + resumoCaixa(s));
+};
+
+/* =================== empréstimos e financiamentos (passivo) ===================
+   O dinheiro recebido entra no caixa como "Empréstimo recebido" (não é receita) e vira dívida no
+   balanço. Em cada parcela paga: "Amortização de empréstimo" (reduz a dívida) + juros em "Despesas
+   financeiras" (DRE, fora do cálculo do Lucas). IOF/tarifas na liberação também são despesa financeira.
+   Os lançamentos ficam ligados ao empréstimo (l.emprestimo + ref) e são refeitos ao salvar. */
+const emprestimos = () => (dados.emprestimos = dados.emprestimos || []);
+function somarMeses(iso, k) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const alvo = new Date(a, m - 1 + k, 1), ult = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
+  return `${alvo.getFullYear()}-${pad2(alvo.getMonth() + 1)}-${pad2(Math.min(d, ult))}`;
+}
+function tabelaParcelas(valor, taxaPct, n, sistema, primeiro) {
+  const i = (taxaPct || 0) / 100, ps = [];
+  const pmt = i ? valor * i / (1 - Math.pow(1 + i, -n)) : valor / n;
+  let saldo = valor;
+  for (let k = 1; k <= n; k++) {
+    const juros = r2(saldo * i);
+    let amort = sistema === "sac" ? r2(valor / n) : r2(pmt - juros);
+    if (k === n) amort = r2(saldo);
+    saldo = r2(saldo - amort);
+    ps.push({ n: k, venc: somarMeses(primeiro, k - 1), amort, juros, valor: r2(amort + juros) });
+  }
+  return ps;
+}
+function partesEmprestimo(e) {
+  const p = [], nome = e.credor;
+  p.push({ ref: "lib", tipo: "receita", categoria: "Empréstimo recebido", data: e.data, descricao: `Empréstimo recebido – ${nome}`, valor: e.valor });
+  if (e.custos > 0) p.push({ ref: "custos", tipo: "despesa", categoria: "Despesas financeiras", data: e.data, descricao: `IOF e tarifas – empréstimo ${nome}`, valor: e.custos });
+  (e.parcelas || []).forEach(x => {
+    if (!x.pago) return;
+    const tot = e.parcelas.length, pago = x.valorPago ?? x.valor;
+    p.push({ ref: "amort:" + x.n, tipo: "despesa", categoria: "Amortização de empréstimo", data: x.pago, descricao: `Amortização parcela ${x.n}/${tot} – ${nome}`, valor: x.amort });
+    const j = r2(pago - x.amort);
+    if (j > 0.004) p.push({ ref: "jur:" + x.n, tipo: "despesa", categoria: "Despesas financeiras", data: x.pago, descricao: `Juros parcela ${x.n}/${tot} – ${nome}`, valor: j });
+    else if (j < -0.004) p.push({ ref: "jur:" + x.n, tipo: "receita", categoria: "Receitas financeiras", data: x.pago, descricao: `Desconto parcela ${x.n}/${tot} – ${nome}`, valor: -j });
+  });
+  return p;
+}
+function sincronizarEmprestimo(e, apagar) {
+  const b = balanco(), quer = apagar ? [] : partesEmprestimo(e);
+  const atuais = b.lancamentos.filter(l => l.emprestimo === e.id);
+  quer.forEach(p => {
+    const l = atuais.find(x => x.ref === p.ref);
+    if (!l) b.lancamentos.push({ id: novoId(), emprestimo: e.id, ...p });
+    else Object.assign(l, p);
+  });
+  const sobra = new Set(atuais.filter(l => !quer.some(p => p.ref === l.ref)).map(l => l.id));
+  if (sobra.size) b.lancamentos = b.lancamentos.filter(l => !sobra.has(l.id));
+}
+// saldo devedor numa data, separado em curto prazo (vence nos próximos 12 meses) e longo prazo
+function emprestimosEm(data) {
+  let curto = 0, longo = 0;
+  const limite = somarDias(data, 365);
+  emprestimos().forEach(e => {
+    if (!e.data || e.data > data) return;
+    (e.parcelas || []).forEach(x => {
+      if (x.pago && x.pago <= data) return;
+      if (x.venc <= limite) curto += x.amort; else longo += x.amort;
+    });
+  });
+  return { curto: r2(curto), longo: r2(longo) };
+}
+const saldoDevedor = e => r2((e.parcelas || []).filter(x => !x.pago).reduce((a, x) => a + x.amort, 0));
+function parcelasEmprestimos(todas) {
+  const r = [];
+  emprestimos().forEach(e => (e.parcelas || []).forEach(p => { if (!p.pago || todas) r.push({ emp: e, p, venc: p.venc, valor: p.valor, quitada: !!p.pago }); }));
+  return r;
+}
+function renderEmprestimos() {
+  const ls = emprestimos().slice().sort((a, b) => a.data < b.data ? 1 : -1), hoje = hojeISO();
+  $("tEmp").innerHTML = ls.length ? `<thead><tr><th>Credor</th><th>Data</th><th class="n">Valor</th><th class="n">Juros</th><th class="n">Parcelas pagas</th><th class="n">Saldo devedor</th><th>Próxima parcela</th></tr></thead><tbody>` +
+    ls.map(e => {
+      const pagas = e.parcelas.filter(x => x.pago).length, prox = e.parcelas.find(x => !x.pago);
+      return `<tr data-empid="${e.id}" style="cursor:pointer"><td>${esc(e.credor)}${e.tipo === "socio" ? ' <span class="selo parc">sócio</span>' : ""}<br><small style="color:var(--muted)">${esc(e.descricao || "")}</small></td><td>${dataBR(e.data)}</td><td class="n">${moeda(e.valor)}</td>
+        <td class="n">${e.taxa ? String(e.taxa).replace(".", ",") + "% a.m. " + (e.sistema === "sac" ? "SAC" : "Price") : "sem juros"}</td><td class="n">${pagas}/${e.parcelas.length}</td><td class="n">${moeda(saldoDevedor(e))}</td>
+        <td>${prox ? `${dataBR(prox.venc)} · ${moeda(prox.valor)}${prox.venc < hoje ? ' <span class="selo bad">atrasada</span>' : ""}` : '<span class="selo ok">quitado</span>'}</td></tr>`;
+    }).join("") + `</tbody><tfoot><tr><td colspan="5">${ls.length} contrato(s)</td><td class="n">${moeda(r2(ls.reduce((a, e) => a + saldoDevedor(e), 0)))}</td><td></td></tr></tfoot>`
+    : `<tbody><tr><td class="vazio">Nenhum empréstimo cadastrado.</td></tr></tbody>`;
+}
+$("tEmp").onclick = ev => { const tr = ev.target.closest("tr[data-empid]"); if (tr) abrirEmp(emprestimos().find(e => e.id === tr.dataset.empid)); };
+$("btnNovoEmp").onclick = () => abrirEmp(null);
+
+let empEdit = null;
+function abrirEmp(e) {
+  empEdit = e ? structuredClone(e) : { id: novoId(), tipo: "banco", data: hojeISO(), sistema: "price", parcelas: [] };
+  const x = empEdit;
+  $("eTitulo").textContent = e ? "Empréstimo – " + e.credor : "Novo empréstimo / financiamento";
+  listaComOutro("eCredor", emprestimos().map(y => y.credor).concat(SOCIOS), x.credor, "+ Outro credor…"); $("eTipo").value = x.tipo; $("eData").value = x.data || ""; $("eValor").value = paraCampo(x.valor);
+  $("eCustos").value = paraCampo(x.custos); $("eTaxa").value = x.taxa != null ? String(x.taxa).replace(".", ",") : ""; $("eN").value = x.parcelas.length || "";
+  $("eSistema").value = x.sistema || "price"; $("eVenc").value = (x.parcelas[0] || {}).venc || (x.data ? somarMeses(x.data, 1) : ""); $("eDesc").value = x.descricao || "";
+  $("eExcluir").hidden = !e; $("eErro").hidden = true;
+  desenharParcelasEmp();
+  $("dlgEmp").showModal();
+}
+function desenharParcelasEmp() {
+  const ps = empEdit.parcelas, t = $("eParcelas");
+  t.innerHTML = ps.length ? `<tr><td style="font-size:12px;color:var(--muted)">Nº</td><td style="font-size:12px;color:var(--muted)">Vencimento</td><td style="font-size:12px;color:var(--muted)">Amortização (R$)</td><td style="font-size:12px;color:var(--muted)">Juros (R$)</td><td style="font-size:12px;color:var(--muted)">Parcela</td><td></td></tr>` +
+    ps.map((p, k) => `<tr data-k="${k}"><td>${p.n}</td><td><input type="date" data-c="venc" value="${p.venc}" ${p.pago ? "disabled" : ""}></td>
+      <td><input class="dinheiro" data-c="amort" value="${paraCampo(p.amort)}" ${p.pago ? "disabled" : ""}></td><td><input class="dinheiro" data-c="juros" value="${paraCampo(p.juros)}" ${p.pago ? "disabled" : ""}></td>
+      <td class="n">${moeda(p.valor)}</td><td class="st">${p.pago ? `<span class="selo ok">pago ${dataBR(p.pago)}</span>` : ""}</td></tr>`).join("") : "";
+  const tot = k => r2(ps.reduce((a, p) => a + (+p[k] || 0), 0));
+  $("eResumo").innerHTML = ps.length ? `${ps.length} parcelas · total ${moeda(tot("valor"))} · amortização ${moeda(tot("amort"))} · juros ${moeda(tot("juros"))}` : "";
+}
+$("eParcelas").oninput = ev => {
+  const tr = ev.target.closest("tr[data-k]"); if (!tr) return;
+  const p = empEdit.parcelas[+tr.dataset.k], c = ev.target.dataset.c;
+  p[c] = c === "venc" ? ev.target.value : lerDinheiro(ev.target.value) || 0;
+  p.valor = r2((+p.amort || 0) + (+p.juros || 0));
+  tr.cells[4].textContent = moeda(p.valor);
+  const ps = empEdit.parcelas, tot = k => r2(ps.reduce((a, x) => a + (+x[k] || 0), 0));
+  $("eResumo").innerHTML = `${ps.length} parcelas · total ${moeda(tot("valor"))} · amortização ${moeda(tot("amort"))} · juros ${moeda(tot("juros"))}`;
+};
+$("eGerar").onclick = () => {
+  if (empEdit.parcelas.some(p => p.pago)) { alert("Já há parcelas pagas: ajuste as parcelas em aberto à mão."); return; }
+  const valor = lerDinheiro($("eValor").value), n = +$("eN").value, taxa = $("eTaxa").value.trim() ? +$("eTaxa").value.replace(",", ".") : 0, venc = $("eVenc").value;
+  if (!(valor > 0) || !(n >= 1 && n <= 480) || isNaN(taxa) || taxa < 0 || !venc) { alert("Preencha valor, nº de parcelas (1 a 480), juros e 1º vencimento."); return; }
+  empEdit.parcelas = tabelaParcelas(valor, taxa, n, $("eSistema").value, venc);
+  desenharParcelasEmp();
+};
+$("formEmp").addEventListener("input", ev => { if (!ev.target.closest("#eParcelas")) document.querySelectorAll('#formEmp .extenso').forEach(x => { const v = lerDinheiro($(x.dataset.de).value); x.textContent = v == null ? "" : isNaN(v) ? "valor inválido" : extenso(v); }); });
+$("formEmp").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const e = { ...empEdit, credor: $("eCredor").value.trim(), tipo: $("eTipo").value, data: $("eData").value, valor: lerDinheiro($("eValor").value),
+    custos: lerDinheiro($("eCustos").value) || 0, taxa: $("eTaxa").value.trim() ? +$("eTaxa").value.replace(",", ".") : 0, sistema: $("eSistema").value, descricao: $("eDesc").value.trim() };
+  const erros = [];
+  if (!e.credor) erros.push("Informe o credor.");
+  if (!e.data) erros.push("Informe a data em que o dinheiro entrou."); else if (e.data > hojeISO()) erros.push("A data está no futuro.");
+  if (!(e.valor > 0)) erros.push("Informe o valor contratado.");
+  if (!e.parcelas.length) erros.push("Gere (ou monte) as parcelas.");
+  const am = r2(e.parcelas.reduce((a, p) => a + (+p.amort || 0), 0));
+  if (e.parcelas.length && Math.abs(am - e.valor) > 0.05) erros.push(`A soma das amortizações (${moeda(am)}) tem que ser igual ao valor contratado (${moeda(e.valor)}).`);
+  if (e.parcelas.some(p => !p.venc)) erros.push("Há parcela sem vencimento.");
+  if (erros.length) { $("eErro").textContent = erros.join(" "); $("eErro").hidden = false; return; }
+  const antigo = emprestimos().find(x => x.id === e.id);
+  const fechado = x => { const f = dataFechada(); return f && x ? JSON.stringify(partesEmprestimo(x).filter(p => p.data <= f)) : ""; };
+  if (fechado(antigo) !== fechado(e)) { avisoFechado(); return; }
+  const i = emprestimos().findIndex(x => x.id === e.id);
+  if (i < 0) emprestimos().push(e); else emprestimos()[i] = e;
+  sincronizarEmprestimo(e);
+  $("dlgEmp").close();
+  gravar(`Empréstimo salvo: ${e.credor} ${moeda(e.valor)} · livro caixa atualizado`);
+});
+$("eExcluir").onclick = () => {
+  const e = emprestimos().find(x => x.id === empEdit.id); if (!e) return;
+  if (bloqueado(e.data)) { avisoFechado(); return; }
+  if (!confirm(`Excluir o empréstimo de ${e.credor} (${moeda(e.valor)}) e todos os lançamentos dele no livro caixa?`)) return;
+  sincronizarEmprestimo(e, true);
+  dados.emprestimos = emprestimos().filter(x => x.id !== e.id);
+  $("dlgEmp").close();
+  gravar("Empréstimo excluído");
+};
+$("eCancelar").onclick = () => $("dlgEmp").close();
+function acaoParcelaEmp(e, n, acao) {
+  const p = e.parcelas.find(x => x.n === n); if (!p) return;
+  if (acao === "quitar") {
+    const d = lerDataBR(prompt("Data do pagamento da parcela (dd/mm/aaaa):", dataBR(hojeISO())), hojeISO());
+    if (!d) { alert("Data inválida."); return; }
+    if (d > hojeISO()) { alert("A data está no futuro."); return; }
+    if (bloqueado(d)) { avisoFechado(); return; }
+    const t = prompt(`Valor pago (R$). Amortização ${moeda(p.amort)}; o resto é juros (multa por atraso entra como juros):`, paraCampo(p.valor));
+    if (t === null) return;
+    const v = lerDinheiro(t); if (v == null || isNaN(v) || v <= 0) { alert("Valor inválido."); return; }
+    p.pago = d; p.valorPago = v;
+  } else if (acao === "desfazer") {
+    if (bloqueado(p.pago)) { avisoFechado(); return; }
+    if (!confirm("Voltar esta parcela para em aberto? Os lançamentos saem do livro caixa.")) return;
+    delete p.pago; delete p.valorPago;
+  }
+  sincronizarEmprestimo(e);
+  gravar(acao === "quitar" ? `Parcela ${p.n} do empréstimo de ${e.credor} paga` : "Parcela reaberta");
+}
+
+// parcela de cliente baixada como perda (inadimplência) no mês: despesa do mês, desconta a operação
+const perdasNoMes = pref => r2(dados.carros.reduce((a, c) => a + (c.pagVenda || []).filter(i => i.perda && i.perda.startsWith(pref)).reduce((x, i) => x + (+i.valor || 0), 0), 0));
+
+// tudo o que a ficha já tem fica de fora (já está no livro caixa da planilha)
+function marcarSemCaixa(c) {
+  ["reparos", "posVenda"].forEach(k => (c[k] || []).forEach(i => { if (!i.id) i.id = novoId(); }));
+  c.semCaixa = partesDoCarro(c, true).map(p => p.ref);
+}
+const fecharFicha = () => {
+  const mudou = JSON.stringify(lerFicha()) !== JSON.stringify(abrirFicha.original);
+  if (mudou && !confirm("Fechar sem salvar as alterações?")) return;
+  $("dlgCarro").close();
+};
+$("btnFechar").onclick = $("btnCancelar").onclick = fecharFicha;
+$("dlgCarro").addEventListener("cancel", ev => { ev.preventDefault(); fecharFicha(); });
+// guarda o estado inicial da ficha para saber se houve alteração
+const _abrir = abrirFicha;
+abrirFicha = function (c) { _abrir(c); abrirFicha.original = lerFicha(); };
+
+/* =================== relatório e planilha =================== */
+function periodo() {
+  const p = $("rPeriodo").value;
+  if (p === "mes") { const m = $("rMes").value; if (!m) return null; const [a, n] = m.split("-").map(Number); return { de: m + "-01", ate: m + "-" + String(new Date(a, n, 0).getDate()).padStart(2, "0"), nome: `${MESES[n - 1]} de ${a}` }; }
+  if (p === "ano") { const a = $("rAno").value.trim(); if (!/^\d{4}$/.test(a)) return null; return { de: a + "-01-01", ate: a + "-12-31", nome: a }; }
+  const de = $("rDe").value, ate = $("rAte").value; if (!de || !ate || de > ate) return null;
+  return { de, ate, nome: dataBR(de) + " a " + dataBR(ate) };
+}
+$("rPeriodo").onchange = () => { const p = $("rPeriodo").value; $("rcMes").hidden = p !== "mes"; $("rcAno").hidden = p !== "ano"; $("rcDe").hidden = $("rcAte").hidden = p !== "livre"; };
+$("btnRelatorio").onclick = () => { if (!$("rMes").value) $("rMes").value = hojeISO().slice(0, 7); if (!$("rAno").value) $("rAno").value = hojeISO().slice(0, 4); $("dlgRel").showModal(); };
+$("rCancelar").onclick = () => $("dlgRel").close();
+$("rGerar").onclick = () => {
+  const p = periodo(); if (!p) { alert("Escolha o período."); return; }
+  $("dlgRel").close();
+  montarRelatorio(p);
+  imprimirRelatorio(p.titulo);
+};
+
+function montarRelatorio(p) {
+  const ls = dados.carros.map(linha);
+  const dentro = d => d && d >= p.de && d <= p.ate;
+  const vend = ls.filter(l => l.k.vendido && dentro(l.dataVenda)).sort((a, b) => a.dataVenda < b.dataVenda ? -1 : 1);
+  const est = ls.filter(l => !l.k.vendido).sort((a, b) => a.dataCompra < b.dataCompra ? -1 : 1);
+  const compras = ls.filter(l => dentro(l.dataCompra));
+  const pvs = []; ls.forEach(l => (l.c.posVenda || []).forEach(i => { if (dentro(i.data)) pvs.push({ carro: l.carro, ...i }); }));
+  const s = (a, k) => a.reduce((t, l) => t + (+l[k] || 0), 0);
+  const invest = vend.reduce((t, l) => t + l.custoTotal + l.comissao + l.pv, 0);
+  const b = (r, v) => `<div><span>${r}</span><b>${v}</b></div>`;
+  p.titulo = tituloRelatorio("Relatório de vendas e estoque", p.nome);
+  $("relatorio").innerHTML = `
+    ${cabecalhoRelatorio(p.titulo)}
+    <div class="r-res">
+      ${b("Carros vendidos", vend.length)}${b("Faturamento", moeda(s(vend, "venda")))}${b("Saldo das vendas", moeda(s(vend, "saldo")))}${b("Margem média", pct(s(vend, "saldo") / invest))}
+      ${b("Carros comprados", compras.length)}${b("Valor das compras", moeda(s(compras, "custo")))}${b("Em estoque hoje", est.length)}${b("Investido no estoque", moeda(s(est, "custoTotal")))}
+    </div>
+    <h2>Vendas no período</h2>
+    ${vend.length ? `<table><thead><tr><th>Carro</th><th>Compra</th><th>Venda</th><th class="n">Custo</th><th class="n">Reparos</th><th class="n">Valor venda</th><th class="n">Comissão</th><th class="n">Pós-venda</th><th class="n">Saldo</th><th class="n">Margem</th><th class="n">Dias</th></tr></thead><tbody>
+      ${vend.map(l => `<tr><td>${esc(l.carro)}</td><td>${dataBR(l.dataCompra)}</td><td>${dataBR(l.dataVenda)}</td><td class="n">${moeda(l.custo)}</td><td class="n">${moeda(l.reparos)}</td><td class="n">${moeda(l.venda)}</td><td class="n">${moeda(l.comissao)}</td><td class="n">${moeda(l.pv)}</td><td class="n">${moeda(l.saldo)}</td><td class="n">${pct(l.margem)}</td><td class="n">${l.dias}</td></tr>`).join("")}
+      </tbody><tfoot><tr><td colspan="3">Total</td><td class="n">${moeda(s(vend, "custo"))}</td><td class="n">${moeda(s(vend, "reparos"))}</td><td class="n">${moeda(s(vend, "venda"))}</td><td class="n">${moeda(s(vend, "comissao"))}</td><td class="n">${moeda(s(vend, "pv"))}</td><td class="n">${moeda(s(vend, "saldo"))}</td><td class="n">${pct(s(vend, "saldo") / invest)}</td><td class="n">${Math.round(s(vend, "dias") / vend.length)}</td></tr></tfoot></table>` : "<p>Nenhuma venda no período.</p>"}
+    <h2>Gastos de pós-venda lançados no período</h2>
+    ${pvs.length ? `<table><thead><tr><th>Data</th><th>Carro</th><th>Descrição</th><th class="n">Valor</th></tr></thead><tbody>${pvs.map(i => `<tr><td>${dataBR(i.data)}</td><td>${esc(i.carro)}</td><td>${esc(i.descricao)}</td><td class="n">${moeda(i.valor)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Total</td><td class="n">${moeda(soma(pvs))}</td></tr></tfoot></table>` : "<p>Nenhum.</p>"}
+    <h2>Estoque atual</h2>
+    ${est.length ? `<table><thead><tr><th>Carro</th><th>Compra</th><th class="n">Valor compra</th><th class="n">Reparos</th><th class="n">Custo total</th><th class="n">Dias</th></tr></thead><tbody>${est.map(l => `<tr><td>${esc(l.carro)}${reparosALancar(l.c).length ? " (reparo a lançar)" : ""}</td><td>${dataBR(l.dataCompra)}</td><td class="n">${moeda(l.custo)}</td><td class="n">${moeda(l.reparos)}</td><td class="n">${moeda(l.custoTotal)}</td><td class="n">${l.dias}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">${est.length} veículos</td><td class="n">${moeda(s(est, "custo"))}</td><td class="n">${moeda(s(est, "reparos"))}</td><td class="n">${moeda(s(est, "custoTotal"))}</td><td class="n">média ${Math.round(s(est, "dias") / est.length)}</td></tr></tfoot></table>` : "<p>Sem carros em estoque.</p>"}`;
+}
+
+$("btnCsv").onclick = () => {
+  const n = v => v == null || isNaN(v) ? "" : String(v).replace(".", ",");
+  const cab = ["Carro", "Marca", "Modelo", "Cor", "Ano", "Placa", "Situação", "Data compra", "Valor compra", "Reparos", "Custo total", "Data venda", "Valor venda", "Comissão", "Pós-venda", "Saldo", "Margem %", "Dias em estoque", "Garantia até", "Parceria %", "Observações"];
+  const linhas = dados.carros.map(linha).sort((a, b) => a.dataCompra < b.dataCompra ? -1 : 1).map(l => [
+    l.carro, l.c.marca, l.c.modelo, l.c.cor, l.c.ano, l.placa, l.situacao, dataBR(l.dataCompra), n(l.custo), n(l.reparos), n(l.custoTotal),
+    dataBR(l.dataVenda), n(l.venda), n(l.k.vendido ? l.comissao : null), n(l.k.vendido ? l.pv : null), n(l.saldo), l.margem == null ? "" : n(Math.round(l.margem * 1000) / 10),
+    l.dias, dataBR(l.garantia), l.c.parceria ? l.c.parceriaPct : "", l.c.obs]);
+  const csv = "﻿" + [cab, ...linhas].map(r => r.map(v => { v = String(v ?? ""); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = tituloRelatorio("Planilha de carros", dataBR(hojeISO()).replace(/\//g, "-")) + ".csv";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+/* =================== balanço (livro-caixa: receitas, despesas, aportes) ===================
+   Como as abas 2024/2025/2026 da planilha: por mês, caixa do mês anterior + receitas
+   + aportes − despesas = saldo. Despesas por tipo: CM (compra do carro e reparos/preparo),
+   Operacional (comissão, salário, marketing, entrega), Garantia (pós-venda), Devolução.
+   Caixa inicial do ano: digitado, ou o saldo final do ano anterior. */
+let modo = "carros", bAno = null, bMes = null;
+const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+// CM e Operacional (comissão) entram no saldo de cada carro; Garantia, Despesas gerais e Impostos
+// descontam o lucro do mês (tela Resultado); Salário Lucas e Distribuição são a divisão do lucro
+const CATS_DESPESA = ["CM", "Operacional", "Garantia", "Despesas gerais", "Marketing e eventos", "Impostos", "Despesas financeiras", "Salário Lucas", "Devolução", "Distribuição"];
+// despesas da empresa que não são de carro: entram no Resultado (antes da divisão com o Lucas) e na DRE
+const CATS_EMPRESA = ["Despesas gerais", "Marketing e eventos"];
+const ehMarketing = desc => /patroc|evento|marketing|mkt|propaganda|an[uú]ncio|publicidade|brinde|feira|festa|confra|impulsion|tr[aá]fego pago/i.test(desc || "");
+// receita sem tipo = venda de veículo; as outras entram como resultado financeiro na DRE
+const CATS_RECEITA = ["Receitas financeiras", "Outras receitas"];
+const SOCIOS = ["Lucas", "Luiz", "Filipe"];
+const TIPO_ROT = { receita: "Receita", despesa: "Despesa", aporte: "Aporte" };
+const balanco = () => (dados.balanco = dados.balanco || { caixaInicial: {}, lancamentos: [] });
+const r2 = v => Math.round(v * 100) / 100;
+
+function anosBalanco() {
+  const s = new Set(balanco().lancamentos.map(l => +l.data.slice(0, 4)));
+  Object.keys(balanco().caixaInicial).forEach(a => s.add(+a));
+  s.add(+hojeISO().slice(0, 4));
+  return [...s].sort((a, b) => a - b);
+}
+function caixaInicialDo(ano) {
+  const b = balanco();
+  if (b.caixaInicial[ano] != null) return b.caixaInicial[ano];
+  const antes = b.lancamentos.some(l => +l.data.slice(0, 4) < ano) || Object.keys(b.caixaInicial).some(a => +a < ano);
+  return antes ? mesesDo(ano - 1)[11].saldo : 0;
+}
+function mesesDo(ano) {
+  let caixa = caixaInicialDo(ano);
+  return MESES.map((nome, i) => {
+    const pref = ano + "-" + String(i + 1).padStart(2, "0");
+    // ordem por data; o salário do Lucas é sempre a última despesa do dia (lançado no último dia do mês)
+    const ultimo = l => l.tipo === "despesa" && l.categoria === "Salário Lucas" ? 1 : 0;
+    const ls = balanco().lancamentos.filter(l => l.data.startsWith(pref)).sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : ultimo(a) - ultimo(b));
+    const t = tipo => r2(ls.filter(l => l.tipo === tipo).reduce((a, l) => a + l.valor, 0));
+    const m = { i, nome, ls, caixa, receitas: t("receita"), aportes: t("aporte"), despesas: t("despesa") };
+    m.saldo = r2(caixa + m.receitas + m.aportes - m.despesas);
+    caixa = m.saldo;
+    return m;
+  });
+}
+
+function renderBalanco() {
+  const anos = anosBalanco();
+  if (bAno == null || !anos.includes(bAno)) bAno = anos.includes(+hojeISO().slice(0, 4)) && balanco().lancamentos.some(l => l.data.startsWith(hojeISO().slice(0, 4))) ? +hojeISO().slice(0, 4) : anos[anos.length - 1];
+  const sel = $("bAno");
+  if (sel.dataset.anos !== anos.join()) { sel.innerHTML = anos.map(a => `<option>${a}</option>`).join(""); sel.dataset.anos = anos.join(); }
+  sel.value = bAno;
+
+  const ms = mesesDo(bAno);
+  const tot = k => r2(ms.reduce((a, m) => a + m[k], 0));
+  const inicial = caixaInicialDo(bAno), final = ms[11].saldo;
+  const porCat = {};
+  ms.forEach(m => m.ls.filter(l => l.tipo === "despesa").forEach(l => { porCat[l.categoria || "Outros"] = r2((porCat[l.categoria || "Outros"] || 0) + l.valor); }));
+  const card = (rot, val, sub, cls) => `<div class="cartao"><div class="rot">${rot}</div><div class="val ${cls || ""}">${val}</div><div class="sub">${sub || "&nbsp;"}</div></div>`;
+  $("bCartoes").innerHTML =
+    card("Caixa no início de " + bAno, moeda(inicial), `<a href="#" id="bEditarInicial">${balanco().caixaInicial[bAno] != null ? "digitado · alterar" : "do ano anterior · alterar"}</a>`, inicial < 0 ? "neg" : "") +
+    card("Receitas", moeda(tot("receitas")), ms.reduce((a, m) => a + m.ls.filter(l => l.tipo === "receita").length, 0) + " lançamentos") +
+    card("Aportes", moeda(tot("aportes"))) +
+    card("Despesas", moeda(tot("despesas")), Object.entries(porCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${moeda(v)}`).join(" · ")) +
+    card("Saldo em caixa", moeda(final), "fim de " + bAno, final < 0 ? "neg" : "pos");
+  $("bEditarInicial").onclick = ev => { ev.preventDefault(); editarCaixaInicial(); };
+
+  if (bMes == null) { const comLanc = ms.filter(m => m.ls.length); bMes = comLanc.length ? comLanc[comLanc.length - 1].i : +hojeISO().slice(5, 7) - 1; }
+  const v = (x, cls) => `<td class="n ${cls || ""}">${x ? moeda(x) : '<span style="color:var(--muted)">—</span>'}</td>`;
+  $("bMeses").innerHTML = `<thead><tr><th>Mês</th><th class="n">Caixa inicial</th><th class="n">Receitas</th><th class="n">Aportes</th><th class="n">Despesas</th><th class="n">Saldo</th><th class="n">Lançamentos</th></tr></thead><tbody>` +
+    ms.map(m => `<tr data-mes="${m.i}" class="${m.i === bMes ? "sel" : ""}"><td>${m.nome}</td><td class="n">${moeda(m.caixa)}</td>${v(m.receitas)}${v(m.aportes)}${v(m.despesas)}<td class="n ${m.saldo < 0 ? "neg" : ""}">${moeda(m.saldo)}</td><td class="n ${m.ls.length ? "" : "vazio-mes"}">${m.ls.length}</td></tr>`).join("") +
+    `</tbody><tfoot><tr><td>Ano ${bAno}</td><td class="n">${moeda(inicial)}</td><td class="n">${moeda(tot("receitas"))}</td><td class="n">${moeda(tot("aportes"))}</td><td class="n">${moeda(tot("despesas"))}</td><td class="n">${moeda(final)}</td><td class="n">${ms.reduce((a, m) => a + m.ls.length, 0)}</td></tr></tfoot>`;
+
+  const m = ms[bMes];
+  const lista = (tipo, cols, linhaFn) => {
+    const ls = m.ls.filter(l => l.tipo === tipo);
+    return `<div><h3>${{ receita: "Receitas", despesa: "Despesas", aporte: "Aportes" }[tipo]} <span class="espaco"></span><button class="btn" data-novo="${tipo}">+ ${TIPO_ROT[tipo]}</button></h3>
+      <div class="tabela-wrap"><table><thead><tr>${cols.map(([r, n]) => `<th class="${n ? "n" : ""}">${r}</th>`).join("")}</tr></thead><tbody>
+      ${ls.length ? ls.map(l => `<tr data-lanc="${l.id}">${linhaFn(l)}</tr>`).join("") : `<tr><td colspan="${cols.length}" style="color:var(--muted)">Nenhum.</td></tr>`}
+      </tbody>${ls.length ? `<tfoot><tr><td colspan="${cols.length - 1}">Total</td><td class="n">${moeda(r2(ls.reduce((a, l) => a + l.valor, 0)))}</td></tr></tfoot>` : ""}</table></div></div>`;
+  };
+  $("bDetalhe").innerHTML = `<div class="b-tit"><h2>${m.nome} de ${bAno}</h2><span style="color:var(--muted)">caixa ${moeda(m.caixa)} + receitas ${moeda(m.receitas)} + aportes ${moeda(m.aportes)} − despesas ${moeda(m.despesas)} = <b class="${m.saldo < 0 ? "neg" : ""}">${moeda(m.saldo)}</b></span></div>
+    ${notasDoMes(`${bAno}-${String(bMes + 1).padStart(2, "0")}`)}
+    <div class="b-det">
+      ${lista("receita", [["Data"], ["Origem"], ["Valor", 1]], l => `<td>${dataBR(l.data)}</td><td>${esc(l.descricao)}${daFicha(l)}</td><td class="n">${moeda(l.valor)}</td>`)}
+      ${lista("despesa", [["Data"], ["Tipo"], ["Descrição"], ["Valor", 1]], l => `<td>${dataBR(l.data)}</td><td><span class="cat ${esc(l.categoria)}">${esc(l.categoria)}</span></td><td>${esc(l.descricao)}${daFicha(l)}</td><td class="n">${moeda(l.valor)}</td>`)}
+      ${lista("aporte", [["Data"], ["Sócio"], ["Valor", 1]], l => `<td>${dataBR(l.data)}</td><td>${esc(l.categoria)}${l.descricao ? " · " + esc(l.descricao) : ""}</td><td class="n ${l.valor < 0 ? "neg" : ""}">${moeda(l.valor)}</td>`)}
+    </div>`;
+}
+
+// lançamento de carro feito só no livro caixa (sem ficha) nos meses calculados pelo programa: mexe no caixa,
+// mas não no estoque nem na DRE — quebra a integração (meses fechados pela planilha não contam)
+const PRIMEIRO_MES_AUTO = "2026-09";
+const foraDaFicha = l => !l.carro && l.data >= PRIMEIRO_MES_AUTO + "-01" &&
+  ((l.tipo === "despesa" && ["CM", "Devolução"].includes(l.categoria)) || (l.tipo === "receita" && !l.categoria));
+
+// lançamento que vem da ficha de um carro: marcado, e o clique abre a ficha
+const carroDoLanc = l => l.carro && dados.carros.find(c => c.id === l.carro);
+const empDoLanc = l => l.emprestimo && (dados.emprestimos || []).find(e => e.id === l.emprestimo);
+const daFicha = l => carroDoLanc(l) ? ' <span class="selo ok" title="Lançado pela ficha do carro: para mudar, edite a ficha">ficha</span>'
+  : empDoLanc(l) ? ' <span class="selo parc" title="Lançado pelo cadastro do empréstimo: para mudar, abra o empréstimo (tela Financeiro)">empréstimo</span>'
+  : l.recorrente ? ' <span class="selo warn" title="Lançado automaticamente por uma despesa recorrente (tela Financeiro)">recorrente</span>' : "";
+
+/* =================== despesas recorrentes ===================
+   dados.recorrentes [{id, descricao, categoria, valor, dia, inicio "AAAA-MM", fim "AAAA-MM"|"", pulados [meses]}].
+   gerarRecorrentes() lança no livro caixa, para cada mês de início a hoje, a despesa no dia do vencimento
+   (quando a data já chegou), uma vez só (l.recorrente = id, l.ref = mês). Lançamento gerado pode ser
+   editado à vontade; excluído, o mês entra em "pulados" e não volta. Ano encerrado não recebe nada. */
+const CATS_RECORRENTE = ["Despesas gerais", "Marketing e eventos", "Impostos", "Despesas financeiras"];
+const recorrentes = () => (dados.recorrentes = dados.recorrentes || []);
+const vencimentoRec = (r, pref) => { const ult = new Date(+pref.slice(0, 4), +pref.slice(5, 7), 0).getDate(); return `${pref}-${String(Math.min(r.dia, ult)).padStart(2, "0")}`; };
+function mesesDaRec(r, ate) {
+  const ms = []; let [a, m] = r.inicio.split("-").map(Number);
+  const fim = r.fim && r.fim < ate ? r.fim : ate;
+  for (let p = `${a}-${String(m).padStart(2, "0")}`; p <= fim; ) { ms.push(p); if (++m > 12) { m = 1; a++; } p = `${a}-${String(m).padStart(2, "0")}`; }
+  return ms;
+}
+function gerarRecorrentes() {
+  const hoje = hojeISO(), b = balanco();
+  let n = 0;
+  recorrentes().forEach(r => mesesDaRec(r, hoje.slice(0, 7)).forEach(pref => {
+    const data = vencimentoRec(r, pref);
+    if (data > hoje || (r.pulados || []).includes(pref) || bloqueado(data)) return;
+    if (b.lancamentos.some(l => l.recorrente === r.id && l.ref === pref)) return;
+    b.lancamentos.push({ id: `rec-${r.id}-${pref}`, tipo: "despesa", data, categoria: r.categoria, descricao: r.descricao, valor: r.valor, recorrente: r.id, ref: pref });
+    n++;
+  }));
+  return n;
+}
+function proximaRec(r) {
+  const hoje = hojeISO(); let pref = hoje.slice(0, 7);
+  if (pref < r.inicio) pref = r.inicio;
+  if (vencimentoRec(r, pref) < hoje) { let [a, m] = pref.split("-").map(Number); if (++m > 12) { m = 1; a++; } pref = `${a}-${String(m).padStart(2, "0")}`; }
+  return r.fim && pref > r.fim ? null : vencimentoRec(r, pref);
+}
+function renderRecorrentes() {
+  const ls = recorrentes().slice().sort((a, b) => a.descricao.localeCompare(b.descricao, "pt-BR"));
+  const ativas = ls.filter(r => proximaRec(r));
+  $("tRec").innerHTML = ls.length ? `<thead><tr><th>Descrição</th><th>Tipo</th><th class="n">Valor mensal</th><th class="n">Dia</th><th>Período</th><th>Próximo lançamento</th><th class="n">Já lançados</th></tr></thead><tbody>` +
+    ls.map(r => { const prox = proximaRec(r), n = balanco().lancamentos.filter(l => l.recorrente === r.id).length;
+      return `<tr data-rec="${r.id}" style="cursor:pointer"><td>${esc(r.descricao)}</td><td><span class="cat ${esc(r.categoria)}">${esc(r.categoria)}</span></td><td class="n">${moeda(r.valor)}</td><td class="n">${r.dia}</td>
+        <td>${MESES[+r.inicio.slice(5, 7) - 1].slice(0, 3).toLowerCase()}/${r.inicio.slice(0, 4)} a ${r.fim ? MESES[+r.fim.slice(5, 7) - 1].slice(0, 3).toLowerCase() + "/" + r.fim.slice(0, 4) : "sem data"}</td>
+        <td>${prox ? dataBR(prox) : '<span class="selo ok">encerrada</span>'}</td><td class="n">${n}</td></tr>`; }).join("") +
+    `</tbody><tfoot><tr><td colspan="2">${ativas.length} ativa(s)</td><td class="n">${moeda(r2(ativas.reduce((a, r) => a + r.valor, 0)))} / mês</td><td colspan="4"></td></tr></tfoot>`
+    : `<tbody><tr><td class="vazio">Nenhuma despesa recorrente.</td></tr></tbody>`;
+}
+let recEdit = null;
+function abrirRec(r) {
+  recEdit = r ? { ...r } : { id: novoId(), categoria: "Despesas gerais", dia: 10, inicio: hojeISO().slice(0, 7), fim: "", pulados: [] };
+  $("rcTitulo").textContent = r ? "Despesa recorrente – " + r.descricao : "Nova despesa recorrente";
+  $("rcCat").innerHTML = CATS_RECORRENTE.map(c => `<option>${c}</option>`).join("");
+  $("rcDesc").value = recEdit.descricao || ""; $("rcCat").value = recEdit.categoria; $("rcValor").value = paraCampo(recEdit.valor);
+  $("rcDia").value = recEdit.dia; $("rcInicio").value = recEdit.inicio; $("rcFim").value = recEdit.fim || "";
+  $("rcExcluir").hidden = !r; $("rcErro").hidden = true;
+  $("dlgRec").showModal();
+}
+$("btnNovaRec").onclick = () => abrirRec(null);
+$("tRec").onclick = ev => { const tr = ev.target.closest("tr[data-rec]"); if (tr) abrirRec(recorrentes().find(r => r.id === tr.dataset.rec)); };
+$("rcCancelar").onclick = () => $("dlgRec").close();
+$("formRec").addEventListener("input", () => document.querySelectorAll('#formRec .extenso').forEach(x => { const v = lerDinheiro($(x.dataset.de).value); x.textContent = v == null ? "" : isNaN(v) ? "valor inválido" : extenso(v); }));
+$("formRec").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const r = { ...recEdit, descricao: $("rcDesc").value.trim(), categoria: $("rcCat").value, valor: lerDinheiro($("rcValor").value), dia: +$("rcDia").value, inicio: $("rcInicio").value, fim: $("rcFim").value };
+  const erros = [];
+  if (!r.descricao) erros.push("Informe a descrição.");
+  if (!(r.valor > 0)) erros.push("Informe o valor mensal.");
+  if (!(r.dia >= 1 && r.dia <= 31)) erros.push("Dia do vencimento entre 1 e 31.");
+  if (!r.inicio) erros.push("Informe o mês de início.");
+  if (r.fim && r.fim < r.inicio) erros.push("O término é antes do início.");
+  if (erros.length) { $("rcErro").textContent = erros.join(" "); $("rcErro").hidden = false; return; }
+  const novo = !recorrentes().some(x => x.id === r.id);
+  // meses passados que serão lançados agora
+  const atras = mesesDaRec(r, hojeISO().slice(0, 7)).filter(p => vencimentoRec(r, p) <= hojeISO() && !(r.pulados || []).includes(p) && !bloqueado(vencimentoRec(r, p)) &&
+    !balanco().lancamentos.some(l => l.recorrente === r.id && l.ref === p));
+  if (atras.length > 1 && !confirm(`Serão lançados agora ${atras.length} meses já vencidos (${atras.map(p => MESES[+p.slice(5, 7) - 1].slice(0, 3).toLowerCase() + "/" + p.slice(2, 4)).join(", ")}), ${moeda(r.valor)} cada.\n\nSe algum desses já está no livro caixa, cancele e ajuste o "Começa em" para não lançar em dobro. Continuar?`)) return;
+  if (novo) recorrentes().push(r); else recorrentes()[recorrentes().findIndex(x => x.id === r.id)] = r;
+  const n = gerarRecorrentes();
+  $("dlgRec").close();
+  gravar(`Despesa recorrente ${novo ? "criada" : "salva"}: ${r.descricao}` + (n ? ` · ${n} lançamento(s) no livro caixa` : ""));
+});
+$("rcExcluir").onclick = () => {
+  const r = recorrentes().find(x => x.id === recEdit.id); if (!r) return;
+  const gerados = balanco().lancamentos.filter(l => l.recorrente === r.id);
+  if (!confirm(`Excluir a despesa recorrente “${r.descricao}”? Ela para de ser lançada.` + (gerados.length ? `\n\nOs ${gerados.length} lançamento(s) já feitos continuam no livro caixa (para encerrar a partir de um mês, use “Termina em”).` : ""))) return;
+  dados.recorrentes = recorrentes().filter(x => x.id !== r.id);
+  gerados.forEach(l => { delete l.recorrente; });     // ficam como lançamentos comuns
+  $("dlgRec").close();
+  gravar("Despesa recorrente excluída");
+};
+
+function editarCaixaInicial() {
+  if (bloqueado(`${bAno - 1}-12-31`)) { avisoFechado(); return; }
+  const atual = balanco().caixaInicial[bAno];
+  const t = prompt(`Caixa no início de ${bAno} (R$). Deixe em branco para usar o saldo final de ${bAno - 1}.`, atual != null ? paraCampo(atual) : "");
+  if (t === null) return;
+  if (!t.trim()) delete balanco().caixaInicial[bAno];
+  else { const v = lerDinheiro(t); if (v == null || isNaN(v)) { alert("Valor inválido."); return; } balanco().caixaInicial[bAno] = v; }
+  gravar("Caixa inicial de " + bAno + " atualizado");
+}
+
+let lEditando = null;
+function abrirLanc(l, tipo, categoria) {
+  lEditando = l ? { ...l } : { id: novoId(), tipo: tipo || "despesa", data: bMes != null && hojeISO().slice(0, 7) !== `${bAno}-${String(bMes + 1).padStart(2, "0")}` ? `${bAno}-${String(bMes + 1).padStart(2, "0")}-01` : hojeISO(), categoria: categoria || "", descricao: "", valor: null };
+  // pagamento do Lucas: sempre no último dia do mês (sem passar de hoje)
+  if (!l && categoria === "Salário Lucas") { const fim = fimDoMes(lEditando.data.slice(0, 7)); lEditando.data = fim > hojeISO() ? hojeISO() : fim; }
+  $("lTitulo").textContent = l ? "Editar lançamento" : "Novo lançamento";
+  $("lTipo").value = lEditando.tipo; $("lData").value = lEditando.data; montarCat(lEditando.categoria || "");
+  $("lDesc").value = lEditando.descricao || ""; $("lValor").value = paraCampo(lEditando.valor);
+  $("lExcluir").hidden = !l; $("lErro").hidden = true;
+  document.querySelectorAll("#formLanc input, #formLanc select").forEach(i => i.classList.remove("erro"));
+  ajustarLanc();
+  $("dlgLanc").showModal();
+  (l ? $("lValor") : $("lTipo").value === "receita" ? $("lDesc") : $("lCat")).focus();
+}
+// lista de seleção do tipo (um valor antigo fora da lista é mantido como opção)
+function montarCat(valor) {
+  const t = $("lTipo").value, s = $("lCat"), cats = t === "aporte" ? SOCIOS : t === "receita" ? CATS_RECEITA : CATS_DESPESA;
+  const ops = valor && !cats.includes(valor) ? [...cats, valor] : cats;
+  s.replaceChildren(new Option(t === "receita" ? "Venda de veículo" : "Selecione…", ""), ...ops.map(c => new Option(c, c)));
+  s.value = valor; s.dataset.de = t;
+}
+function ajustarLanc() {
+  const t = $("lTipo").value;
+  $("lCatRot").textContent = t === "aporte" ? "Sócio *" : t === "receita" ? "Tipo da receita" : "Tipo da despesa *";
+  if ($("lCat").dataset.de !== t) montarCat("");     // só remonta quando muda receita/despesa/aporte
+  $("lDescRot").textContent = t === "receita" ? "Origem * (ex.: carro vendido)" : t === "aporte" ? "Observação" : "Descrição *";
+  $("lDica").textContent = t === "despesa" ? "CM = compra do carro ou reparo/preparo · Operacional = comissões e custos da operação (entrega, despachante, transporte de carro) · Garantia = gasto pós-venda · Despesas gerais = advogado, contador, aluguel, loja e afins · Marketing e eventos = patrocínio, eventos da empresa, anúncios, brindes · Impostos = DAS do Simples Nacional · Despesas financeiras = juros, tarifas bancárias · Salário Lucas = pagamento do trabalho dele · Devolução = valor devolvido · Distribuição = lucro repassado aos sócios. Garantia, Despesas gerais, Marketing e eventos e Impostos descontam o lucro do mês (tela Resultado) e entram na DRE."
+    : t === "aporte" ? "Use valor negativo para retirada de capital."
+    : "Receitas financeiras = rendimento de aplicação, juros recebidos.";
+  document.querySelectorAll('#formLanc .extenso').forEach(e => { const v = lerDinheiro($(e.dataset.de).value); e.textContent = v == null ? "" : isNaN(v) ? "valor inválido" : extenso(v); });
+}
+$("lTipo").onchange = ajustarLanc;
+$("formLanc").addEventListener("input", ev => { ev.target.classList.remove("erro"); ajustarLanc(); });
+$("formLanc").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const l = { ...lEditando, tipo: $("lTipo").value, data: $("lData").value, categoria: $("lCat").value.trim(), descricao: $("lDesc").value.trim(), valor: lerDinheiro($("lValor").value) };
+  if (bloqueado(l.data) || (balanco().lancamentos.some(x => x.id === l.id) && bloqueado(lEditando.data))) { avisoFechado(); return; }
+  if (l.tipo === "receita") { const c = CATS_RECEITA.find(x => x.toLowerCase() === l.categoria.toLowerCase()); l.categoria = c || ""; }
+  const erros = [], marcar = id => $(id).classList.add("erro");
+  if (!l.data) { erros.push("Informe a data."); marcar("lData"); }
+  else if (l.data > hojeISO()) { erros.push("A data está no futuro."); marcar("lData"); }
+  if (l.valor == null || isNaN(l.valor) || l.valor === 0 || (l.valor < 0 && l.tipo !== "aporte")) { erros.push(l.tipo === "aporte" ? "Informe o valor." : "Informe um valor maior que zero."); marcar("lValor"); }
+  if (l.tipo !== "aporte" && !l.descricao) { erros.push(l.tipo === "receita" ? "Informe a origem." : "Informe a descrição."); marcar("lDesc"); }
+  if (l.tipo !== "receita" && !l.categoria) { erros.push(l.tipo === "aporte" ? "Informe o sócio." : "Informe o tipo da despesa."); marcar("lCat"); }
+  if (erros.length) { $("lErro").textContent = erros.join(" "); $("lErro").hidden = false; return; }
+  if (l.tipo === "despesa") { const c = CATS_DESPESA.find(x => x.toLowerCase() === l.categoria.toLowerCase()); if (c) l.categoria = c; else if (!confirm(`“${l.categoria}” não é um tipo usual (${CATS_DESPESA.join(", ")}). Salvar assim mesmo?`)) return; }
+  if (l.tipo === "aporte") { const s = SOCIOS.find(x => x.toLowerCase() === l.categoria.toLowerCase()); if (s) l.categoria = s; }
+  if (Math.abs(l.valor) > 150000 && !confirm(`Valor de ${moeda(l.valor)} — confere?`)) return;
+  // CM é de carro (vem da ficha); Operacional = comissões e custos da operação (entrega, despachante…).
+  // Gasto da empresa (patrocínio, evento, contador…) lançado nesses tipos: oferece o tipo certo
+  if (l.tipo === "despesa" && !l.carro && (l.categoria === "CM" || (l.categoria === "Operacional" && ehMarketing(l.descricao)))) {
+    const sug = ehMarketing(l.descricao) ? "Marketing e eventos" : "Despesas gerais";
+    const oQue = l.categoria === "CM" ? "“CM” é só para carro (compra e reparo, que vêm da ficha)." : "Este gasto parece de marketing/evento, não um custo operacional.";
+    if (confirm(`${oQue}\n\nSe ele é da empresa (patrocínio, evento, marketing, contador, aluguel…), o tipo certo é “${sug}”.\n\nOK = lançar como “${sug}”   ·   Cancelar = manter “${l.categoria}”`)) l.categoria = sug;
+  }
+  if (foraDaFicha(l) && !confirm("Compra, reparo, venda, comissão e devolução de carro devem ser registradas na FICHA do carro: só assim entram no estoque, no Resultado, na DRE e no balanço (a ficha já lança no livro caixa sozinha).\n\nLançar só no livro caixa assim mesmo?")) return;
+  const b = balanco(), i = b.lancamentos.findIndex(x => x.id === l.id);
+  if (i < 0) b.lancamentos.push(l); else b.lancamentos[i] = l;
+  bAno = +l.data.slice(0, 4); bMes = +l.data.slice(5, 7) - 1;
+  $("dlgLanc").close();
+  gravar(`${TIPO_ROT[l.tipo]} ${i < 0 ? "lançada" : "alterada"}: ${moeda(l.valor)}`);
+});
+$("lExcluir").onclick = () => {
+  if (bloqueado(lEditando.data)) { avisoFechado(); return; }
+  const rec = lEditando.recorrente && recorrentes().find(r => r.id === lEditando.recorrente);
+  if (!confirm(`Excluir este lançamento (${TIPO_ROT[lEditando.tipo]} de ${moeda(lEditando.valor)}, ${dataBR(lEditando.data)})?` +
+    (rec ? `\n\nEle é da despesa recorrente “${rec.descricao}”: some só deste mês (não volta a ser lançado). Para parar de vez, encerre a recorrente na tela Financeiro.` : ""))) return;
+  if (rec) rec.pulados = [...new Set([...(rec.pulados || []), lEditando.ref])];
+  balanco().lancamentos = balanco().lancamentos.filter(x => x.id !== lEditando.id);
+  $("dlgLanc").close();
+  gravar("Lançamento excluído");
+};
+$("lCancelar").onclick = () => $("dlgLanc").close();
+$("btnLanc").onclick = () => abrirLanc(null, "despesa");
+$("bAno").onchange = () => { bAno = +$("bAno").value; bMes = null; rMes = null; render(); };
+$("vBalanco").onclick = ev => {
+  const tr = ev.target.closest("tr[data-mes]"); if (tr) { bMes = +tr.dataset.mes; render(); return; }
+  const n = ev.target.closest("[data-novo]"); if (n) { abrirLanc(null, n.dataset.novo); return; }
+  const lt = ev.target.closest("tr[data-lanc]"); if (!lt) return;
+  const l = balanco().lancamentos.find(x => x.id === lt.dataset.lanc), c = carroDoLanc(l);
+  const emp = empDoLanc(l);
+  if (emp) { toast("Este lançamento vem do cadastro do empréstimo — altere por ele"); abrirEmp(emp); }
+  else if (c) { toast("Este lançamento vem da ficha do carro — altere pela ficha"); abrirFicha(c); }
+  else abrirLanc(l);
+};
+$("modos").onchange = () => { modo = $("modos").value; render(); };
+
+/* =================== resultado (antes: aba Relatorio 26) ===================
+   Por mês: saldo das vendas (lucro das fichas vendidas no mês: venda − compra − reparos − comissão;
+   em parceria a ficha já tem a nossa parte) − gastos pós-venda (Garantia) − despesas gerais − impostos
+   = saldo mensal. 50% é o salário do Lucas e 50% fica na firma. Mês negativo desconta o salário dos
+   seguintes: a conta do Lucas é o devido acumulado − o pago (lançamentos "Salário Lucas").
+   Jan–ago/2026 vêm fechados da planilha (os carros a meia daquele período não têm ficha). */
+// [saldo das vendas, gastos pós-venda] por mês: out/2024–dez/2025 do quadro lateral da aba 2025; jan–ago/2026 da aba Relatorio 26
+let RESULTADO_PLANILHA = {};     // vem do banco de dados (config/geral)
+const ANO_RESULTADO = 2024, INICIO_RESULTADO = "2024-10";     // a firma começou em outubro/2024
+// capital social e lucros acumulados em 31/08/2026 (Relatorio 26, P3 e Q3); daí em diante, somados pelo programa
+let BASE_SOCIOS = { ate: "2026-08-31", capital: 0, lucros: 0 };
+// divisão dos lucros da firma entre os sócios (o capital é metade do Luiz, metade do Filipe)
+const PARTE_LUCROS = { Lucas: 0.5, Luiz: 0.25, Filipe: 0.25 };
+let rMes = null;
+const somaLanc = (pref, cat, tipo = "despesa") => r2(balanco().lancamentos.filter(l => l.tipo === tipo && (!cat || l.categoria === cat) && l.data.startsWith(pref)).reduce((a, l) => a + l.valor, 0));
+
+function resultadoDo(ano) {
+  const fech = RESULTADO_PLANILHA[ano] || {};
+  return MESES.map((nome, i) => {
+    const pref = ano + "-" + String(i + 1).padStart(2, "0");
+    const m = { i, nome, pref, futuro: pref > hojeISO().slice(0, 7) || pref < INICIO_RESULTADO };
+    m.carros = dados.carros.filter(c => contas(c).vendido && c.dataVenda.startsWith(pref));
+    // meses da planilha: o saldo das vendas veio com a comissão já descontada (custos operacionais = 0)
+    if (fech[i + 1]) { [m.vendas, m.pv] = fech[i + 1]; m.oper = 0; m.gerais = 0; m.impostos = 0; m.perdas = 0; m.fechado = true; }
+    else {
+      // saldo das vendas = venda − custo do carro (compra + reparos); comissões e demais custos operacionais
+      // ficam em coluna própria (lançamentos "Operacional" do mês: os da ficha e os avulsos)
+      m.vendas = r2(m.carros.reduce((a, c) => a + c.venda - contas(c).custoTotal, 0));
+      m.oper = somaLanc(pref, "Operacional");
+      m.pv = somaLanc(pref, "Garantia"); m.gerais = r2(somaLanc(pref, "Despesas gerais") + somaLanc(pref, "Marketing e eventos")); m.impostos = somaLanc(pref, "Impostos");
+      m.perdas = perdasNoMes(pref);
+    }
+    m.saldo = r2(m.vendas - m.pv - m.oper - m.gerais - m.impostos - m.perdas);
+    m.lucas = r2(m.saldo / 2); m.firma = r2(m.saldo - m.lucas);
+    m.pago = somaLanc(pref, "Salário Lucas");
+    // acertos feitos fora do caixa (só mexem na conta do Lucas): valor positivo = diferença já acertada
+    m.acertos = (dados.acertosLucas || []).filter(x => x.data.startsWith(pref));
+    m.acerto = r2(m.acertos.reduce((a, x) => a + x.valor, 0));
+    return m;
+  });
+}
+// "Descontar do Lucas": prejuízo ainda não descontado (conta negativa); salário não pago aparece como "a pagar"
+const celDescontar = v => v < -0.009 ? `<td class="n neg">${moeda(-v)}</td>`
+  : v > 0.009 ? `<td class="n" title="Salário ainda não pago">a pagar ${moeda(v)}</td>` : `<td class="n"><span style="color:var(--muted)">—</span></td>`;
+// conta do Lucas: a pagar no início do ano (vem dos anos anteriores, a partir de 2026)
+function aPagarLucasInicio(ano) {
+  if (ano <= ANO_RESULTADO) return 0;
+  const ms = resultadoDo(ano - 1);
+  return r2(aPagarLucasInicio(ano - 1) + ms.reduce((a, m) => a + m.lucas - m.pago + m.acerto, 0));
+}
+function socios() {
+  const depois = d => d > BASE_SOCIOS.ate && d <= hojeISO();
+  const lancs = balanco().lancamentos;
+  const capital = r2(BASE_SOCIOS.capital + lancs.filter(l => l.tipo === "aporte" && depois(l.data)).reduce((a, l) => a + l.valor, 0));
+  let firma = 0;
+  for (let a = ANO_RESULTADO; a <= +hojeISO().slice(0, 4); a++) resultadoDo(a).forEach(m => { if (!m.fechado && depois(m.pref + "-01")) firma += m.firma; });
+  const distrib = lancs.filter(l => l.tipo === "despesa" && l.categoria === "Distribuição" && depois(l.data)).reduce((a, l) => a + l.valor, 0);
+  const lucros = r2(BASE_SOCIOS.lucros + firma - distrib);
+  return { capital, lucros, patrimonio: r2(capital + lucros), lucasP: r2(lucros - 2 * r2(lucros * PARTE_LUCROS.Luiz)), luiz: r2(capital / 2 + r2(lucros * PARTE_LUCROS.Luiz)), filipe: r2(capital / 2 + r2(lucros * PARTE_LUCROS.Filipe)) };
+}
+
+function renderResultado() {
+  const anos = anosBalanco().filter(a => a >= ANO_RESULTADO);
+  if (bAno == null || !anos.includes(bAno)) bAno = anos.includes(+hojeISO().slice(0, 4)) ? +hojeISO().slice(0, 4) : anos[anos.length - 1];
+  const sel = $("bAno");
+  if (sel.dataset.anos !== anos.join()) { sel.innerHTML = anos.map(a => `<option>${a}</option>`).join(""); sel.dataset.anos = anos.join(); }
+  sel.value = bAno;
+
+  const ms = resultadoDo(bAno);
+  let aPagar = aPagarLucasInicio(bAno);
+  ms.forEach(m => { aPagar = r2(aPagar + m.lucas - m.pago + m.acerto); m.aPagar = aPagar; });
+  const tot = k => r2(ms.reduce((a, m) => a + (m[k] || 0), 0));
+  const s = socios();
+  const hoje = hojeISO(), mesAtual = bAno === +hoje.slice(0, 4) ? +hoje.slice(5, 7) - 1 : 11;
+  const caixa = (mesesDo(+hoje.slice(0, 4))[+hoje.slice(5, 7) - 1] || {}).saldo || 0;
+  const estoque = r2(dados.carros.filter(c => !contas(c).vendido).reduce((a, c) => a + contas(c).custoTotal, 0));
+  const devendoLucas = ms[mesAtual].aPagar;
+  // patrimônio pelo que a firma tem (caixa, estoque, a receber − a pagar, empréstimos, Lucas) − patrimônio dos sócios
+  const pos = posicaoEm(hoje.slice(0, 7), hoje, {});
+  const conferencia = r2(pos.pl - s.patrimonio);
+  const card = (rot, val, sub, cls) => `<div class="cartao"><div class="rot">${rot}</div><div class="val ${cls || ""}">${val}</div><div class="sub">${sub || "&nbsp;"}</div></div>`;
+  $("rCartoes").innerHTML =
+    card("Saldo da operação " + bAno, moeda(tot("saldo")), `vendas ${moeda(tot("vendas"))} − pós-venda ${moeda(tot("pv"))} − operacionais ${moeda(tot("oper"))} − gerais ${moeda(tot("gerais"))} − impostos ${moeda(tot("impostos"))}${tot("perdas") ? ` − perdas ${moeda(tot("perdas"))}` : ""}`, tot("saldo") < 0 ? "neg" : "pos") +
+    card("Salário do Lucas (50%)", moeda(tot("lucas")), "pago no ano " + moeda(tot("pago"))) +
+    card("Descontar do Lucas", moeda(Math.max(-devendoLucas, 0)), devendoLucas < -0.009 ? "a descontar do próximo salário" : devendoLucas > 0.009 ? "nada a descontar · salário a pagar " + moeda(devendoLucas) : "nada a descontar", devendoLucas < -0.009 ? "neg" : "") +
+    card("Firma (50%)", moeda(tot("firma"))) +
+    card("Patrimônio", moeda(s.patrimonio), `capital ${moeda(s.capital)} + lucros ${moeda(s.lucros)}`);
+
+  const v = (x, neg) => `<td class="n ${neg && x < 0 ? "neg" : ""}">${x ? moeda(x) : '<span style="color:var(--muted)">—</span>'}</td>`;
+  if (rMes == null) { const com = ms.filter(m => !m.futuro && (m.vendas || m.pv || m.gerais || m.impostos || m.pago)); rMes = com.length ? com[com.length - 1].i : mesAtual; }
+  $("rTabela").innerHTML = `<thead><tr><th>Mês</th><th class="n" title="Venda − custo do carro (compra + reparos)">Saldo das vendas</th><th class="n">Gastos pós-venda</th><th class="n" title="Comissões e outros lançamentos do tipo Operacional">Custos operacionais</th><th class="n">Despesas gerais e marketing</th><th class="n">Impostos (DAS)</th><th class="n">Perdas c/ clientes</th><th class="n">Saldo mensal</th><th class="n">Salário Lucas (50%)</th><th class="n">Firma (50%)</th><th class="n">Pago ao Lucas</th><th class="n">Descontar do Lucas</th><th></th></tr></thead><tbody>` +
+    ms.map(m => m.futuro && !m.pago ? `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}</td><td colspan="12" style="color:var(--muted)"></td></tr>` :
+      `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}</td>${v(m.vendas, 1)}${v(m.pv)}${v(m.oper)}${v(m.gerais)}${v(m.impostos)}${v(m.perdas)}${v(m.saldo, 1)}${v(m.lucas, 1)}${v(m.firma, 1)}${v(m.pago)}${celDescontar(m.aPagar)}<td class="fechado">${m.fechado ? "planilha" : ""}</td></tr>`).join("") +
+    `</tbody><tfoot><tr><td>Ano ${bAno}</td><td class="n">${moeda(tot("vendas"))}</td><td class="n">${moeda(tot("pv"))}</td><td class="n">${moeda(tot("oper"))}</td><td class="n">${moeda(tot("gerais"))}</td><td class="n">${moeda(tot("impostos"))}</td><td class="n">${moeda(tot("perdas"))}</td><td class="n">${moeda(tot("saldo"))}</td><td class="n">${moeda(tot("lucas"))}</td><td class="n">${moeda(tot("firma"))}</td><td class="n">${moeda(tot("pago"))}</td>${celDescontar(devendoLucas)}<td></td></tr></tfoot>`;
+
+  const m = ms[rMes];
+  const lancsDe = cat => balanco().lancamentos.filter(l => l.tipo === "despesa" && l.categoria === cat && l.data.startsWith(m.pref)).sort((a, b) => a.data < b.data ? -1 : 1);
+  const tabLanc = (tit, cat, botao) => {
+    const ls = lancsDe(cat);
+    return `<div><h3>${tit} <span class="espaco"></span>${botao ? `<button class="btn" data-rnovo="${cat}">+ ${botao}</button>` : ""}</h3><div class="tabela-wrap"><table><tbody>${ls.length ? ls.map(l => `<tr data-lanc="${l.id}"><td>${dataBR(l.data)}</td><td>${esc(l.descricao)}${daFicha(l)}</td><td class="n">${moeda(l.valor)}</td></tr>`).join("") : `<tr><td style="color:var(--muted)">Nenhum.</td></tr>`}</tbody>${ls.length ? `<tfoot><tr><td colspan="2">Total</td><td class="n">${moeda(r2(ls.reduce((a, l) => a + l.valor, 0)))}</td></tr></tfoot>` : ""}</table></div></div>`;
+  };
+  $("rDetalhe").innerHTML = `<div class="b-tit"><h2>${m.nome} de ${bAno}</h2>${m.fechado ? '<span class="selo warn">valores fechados da planilha (Relatorio 26)</span>' : ""}</div>
+    ${notasDoMes(m.pref)}
+    <div class="b-det" style="grid-template-columns:1.3fr 1fr 1fr">
+      <div><h3>Carros vendidos <small style="font-weight:400;color:var(--muted)">(venda − custo do carro)</small></h3><div class="tabela-wrap"><table><tbody>${m.carros.length ? m.carros.map(c => { const k = contas(c); return `<tr data-carro="${c.id}"><td>${dataBR(c.dataVenda)}</td><td>${esc(nomeCarro(c))}${c.parceria ? ` <span class="selo parc">parceria ${c.parceriaPct}%</span>` : ""}</td><td class="n">${moeda(r2(c.venda - k.custoTotal))}</td></tr>`; }).join("") : `<tr><td style="color:var(--muted)">Nenhum.</td></tr>`}</tbody></table></div>
+        ${m.fechado ? '<p style="color:var(--muted);font-size:12px">Neste mês vale o saldo da planilha (inclui carros a meia sem ficha).</p>' : ""}
+        ${tabLanc("Salário do Lucas pago", "Salário Lucas", "Pagamento")}</div>
+      <div>${tabLanc("Custos operacionais (comissões e outros)", "Operacional", "Custo operacional")}${tabLanc("Gastos pós-venda", "Garantia", "Pós-venda")}${tabLanc("Impostos", "Impostos", "Imposto")}</div>
+      <div>${tabLanc("Despesas gerais", "Despesas gerais", "Despesa geral")}${tabLanc("Marketing, patrocínios e eventos", "Marketing e eventos", "Marketing/evento")}</div>
+    </div>
+    <div class="b-tit"><h2>Sócios</h2><span style="color:var(--muted)">capital e lucros da planilha até 31/08/2026, depois somados pelo programa</span></div>
+    <div class="r-socios">
+      ${card("Lucas (50% dos lucros)", moeda(s.lucasP))}${card("Luiz (½ do capital + 25% dos lucros)", moeda(s.luiz))}${card("Filipe (½ do capital + 25% dos lucros)", moeda(s.filipe))}
+      ${card("Conferência do patrimônio", moeda(conferencia), `patrimônio pelo balanço de hoje ${moeda(pos.pl)} (caixa ${moeda(caixa)}, estoque ${moeda(estoque)}${pos.receber ? ", a receber " + moeda(pos.receber) : ""}${pos.pagar + pos.empCurto + pos.empLongo ? ", dívidas " + moeda(pos.pagar + pos.empCurto + pos.empLongo) : ""}) − patrimônio dos sócios`, Math.abs(conferencia) > 0.009 ? "neg" : "pos")}
+    </div>`;
+}
+// último mês encerrado (a partir dos meses calculados pelo programa) com salário do Lucas a pagar e
+// sem pagamento lançado nele: o pagamento vai no último dia do mês, como última despesa
+function salarioPendente() {
+  const hoje = hojeISO().slice(0, 7);
+  let a = +hoje.slice(0, 4), m = +hoje.slice(5, 7) - 1;
+  if (m === 0) { a--; m = 12; }
+  const pref = `${a}-${pad2(m)}`;
+  if (pref < PRIMEIRO_MES_AUTO || !(dados.balanco || {}).lancamentos) return null;
+  let conta = aPagarLucasInicio(a);
+  resultadoDo(a).slice(0, m).forEach(x => conta += x.lucas - x.pago + x.acerto);
+  conta = r2(conta);
+  if (conta <= 0.009 || somaLanc(pref, "Salário Lucas") > 0) return null;
+  return { pref, data: fimDoMes(pref), valor: conta, nome: `${MESES[m - 1].toLowerCase()}/${a}` };
+}
+
+/* prejuízo do mês e salário do Lucas: o Lucas não paga à empresa no mês negativo; a metade dele
+   é descontada do salário do(s) mês(es) seguinte(s). Viram anotações no livro caixa (sem valor no caixa). */
+function eventosLucas() {
+  const notas = {}, pend = [];
+  const add = (pref, t) => (notas[pref] = notas[pref] || []).push(t);
+  for (let a = ANO_RESULTADO; a <= +hojeISO().slice(0, 4); a++) resultadoDo(a).forEach(m => {
+    if (m.futuro) return;
+    const quando = `${m.nome.toLowerCase()}/${a}`;
+    m.acertos.forEach(x => add(m.pref, `${x.descricao}: ${moeda(x.valor)} (fora do caixa, só na conta do Lucas).`));
+    if (m.lucas < 0) {
+      add(m.pref, `Prejuízo de ${moeda(-m.saldo)} em ${quando}: o Lucas não paga nada à empresa. A metade dele (${moeda(-m.lucas)}) será descontada do salário do próximo mês com lucro.`);
+      pend.push({ quando, valor: -m.lucas });
+    } else if (m.lucas > 0 && pend.length) {
+      let resta = m.lucas; const desc = [];
+      while (pend.length && resta > 0.009) {
+        const p = pend[0], d = r2(Math.min(p.valor, resta));
+        desc.push(`prejuízo de ${p.quando} (${moeda(d)})`);
+        p.valor = r2(p.valor - d); resta = r2(resta - d);
+        if (p.valor <= 0.009) pend.shift();
+      }
+      const falta = r2(pend.reduce((x, p) => x + p.valor, 0));
+      add(m.pref, `Desconto no salário do Lucas: ${moeda(m.lucas)} − ${desc.join(" − ")} = ${moeda(resta)} a pagar.` + (falta > 0.009 ? ` Ainda falta descontar ${moeda(falta)} nos próximos meses.` : ""));
+    }
+  });
+  return notas;
+}
+function notasDoMes(pref) {
+  if (+pref.slice(0, 4) < ANO_RESULTADO) return "";
+  return (eventosLucas()[pref] || []).map(t => `<div class="aviso warn" style="margin:10px 0 0"><b>Anotação</b> ${esc(t)}</div>`).join("");
+}
+
+$("vResultado").onclick = ev => {
+  const tr = ev.target.closest("tr[data-rmes]"); if (tr) { rMes = +tr.dataset.rmes; render(); return; }
+  const n = ev.target.closest("[data-rnovo]");
+  if (n) { bMes = rMes; abrirLanc(null, "despesa", n.dataset.rnovo); return; }
+  const tc = ev.target.closest("tr[data-carro]"); if (tc) { abrirFicha(dados.carros.find(c => c.id === tc.dataset.carro)); return; }
+  const lt = ev.target.closest("tr[data-lanc]"); if (!lt) return;
+  const l = balanco().lancamentos.find(x => x.id === lt.dataset.lanc), c = carroDoLanc(l);
+  if (empDoLanc(l)) abrirEmp(empDoLanc(l)); else if (c) abrirFicha(c); else abrirLanc(l);
+};
+$("btnImprimirRes").onclick = () => {
+  if (modo === "dre" || modo === "patrimonial") {
+    const nome = modo === "dre" ? "Demonstração do Resultado (DRE)" : "Balanço Patrimonial";
+    const anos = [...$("bAno").options].map(o => o.value);
+    const ref = $("pPeriodo").value === "tri" ? `${bAno} (por trimestre)` : (anos.length > 1 ? `${anos[0]} a ${anos[anos.length - 1]}` : anos[0] || bAno) + " (por ano)";
+    const titulo = tituloRelatorio(nome, ref);
+    $("relatorio").innerHTML = cabecalhoRelatorio(titulo) +
+      $(modo === "dre" ? "tDre" : "tPat").outerHTML + `<p style="font-size:8.5pt;color:#555">${$(modo === "dre" ? "nDre" : "nPat").textContent}</p>`;
+    imprimirRelatorio(titulo);
+    return;
+  }
+  const titulo = tituloRelatorio("Resultado e Divisão do Lucro", String(bAno));
+  $("relatorio").innerHTML = cabecalhoRelatorio(titulo) +
+    `<div class="r-res">${[...$("rCartoes").children].map(c => `<div><span>${c.querySelector(".rot").textContent}</span><b>${c.querySelector(".val").textContent}</b></div>`).join("")}</div>` +
+    `<h2>Mês a mês</h2>${$("rTabela").outerHTML}` +
+    `<h2>Sócios</h2><div class="r-res">${[...document.querySelectorAll("#rDetalhe .r-socios .cartao")].slice(0, 3).map(c => `<div><span>${c.querySelector(".rot").textContent}</span><b>${c.querySelector(".val").textContent}</b></div>`).join("")}</div>`;
+  imprimirRelatorio(titulo);
+};
+
+/* =================== DRE e balanço patrimonial (por trimestre ou por ano) ===================
+   Nada é digitado aqui: vendas, custo e estoque vêm das fichas; caixa, aportes e despesas do
+   livro caixa; saldo da operação, salário do Lucas e parte da firma da tela Resultado.
+   Nos meses fechados pela planilha (até ago/2026) o lucro das vendas é o da planilha: a linha
+   "ajuste" mostra a diferença para as fichas (carros a meia sem ficha, valores divergentes). */
+const pad2 = n => String(n).padStart(2, "0");
+const INICIO_CONTABIL = "2026-01";     // DRE e balanço só a partir de 2026 (pedido do usuário); lucros acumulados contam desde out/2024
+function mesesEntre(de, ate) {
+  const r = []; let [a, m] = de.split("-").map(Number);
+  while (`${a}-${pad2(m)}` <= ate) { r.push(`${a}-${pad2(m)}`); if (++m > 12) { m = 1; a++; } }
+  return r;
+}
+const fimDoMes = pref => pref === hojeISO().slice(0, 7) ? hojeISO() : `${pref}-${pad2(new Date(+pref.slice(0, 4), +pref.slice(5, 7), 0).getDate())}`;
+function periodosContabeis() {
+  const hoje = hojeISO().slice(0, 7);
+  const lista = $("pPeriodo").value === "ano"
+    ? Array.from({ length: +hoje.slice(0, 4) - +INICIO_CONTABIL.slice(0, 4) + 1 }, (_, i) => { const a = +INICIO_CONTABIL.slice(0, 4) + i; return { nome: String(a), meses: mesesEntre(`${a}-01`, `${a}-12`) }; })
+    : [1, 2, 3, 4].map(t => ({ nome: `${t}º tri/${String(bAno).slice(2)}`, meses: mesesEntre(`${bAno}-${pad2(t * 3 - 2)}`, `${bAno}-${pad2(t * 3)}`) }));
+  return lista.map(p => {
+    p.meses = p.meses.filter(m => m >= INICIO_CONTABIL && m <= hoje);
+    p.vazio = !p.meses.length;
+    if (!p.vazio) { p.fim = p.meses[p.meses.length - 1]; p.data = fimDoMes(p.fim); p.atual = p.fim === hoje; }
+    return p;
+  });
+}
+function mesRes(cache, pref) { const a = +pref.slice(0, 4); return (cache[a] = cache[a] || resultadoDo(a))[+pref.slice(5, 7) - 1]; }
+
+// DRE no modelo da Lei 6.404 (S.A.), empresa do Simples Nacional: o DAS é dedução da receita e o IR/CSLL
+// já estão dentro dele. A remuneração do Lucas (50% do resultado da operação, pelo trabalho na loja) é custo
+// das vendas — não é distribuição de lucro. Distribuições aos sócios ficam fora da DRE (balanço).
+function dreDe(p, cache) {
+  const d = { receita: 0, das: 0, cmv: 0, lucas: 0, comissoes: 0, pv: 0, perdas: 0, gerais: 0, mkt: 0, ajuste: 0, recFin: 0, despFin: 0, carros: 0, dias: 0 };
+  p.meses.forEach(pref => {
+    const m = mesRes(cache, pref);
+    let lb = 0, comFichas = 0;
+    dados.carros.filter(c => contas(c).vendido && c.dataVenda.startsWith(pref)).forEach(c => {
+      const k = contas(c);
+      d.receita += c.venda; comFichas += c.comissao || 0; d.cmv += k.custoTotal; d.carros++; d.dias += k.dias;
+      lb += c.venda - (c.comissao || 0) - k.custoTotal;
+    });
+    if (m.fechado) { d.ajuste += m.vendas - lb; d.comissoes += comFichas; }   // meses da planilha: carros a meia sem ficha e diferenças
+    else d.comissoes += m.oper;                    // demais meses: custos operacionais do Resultado (comissões + outros "Operacional")
+    d.das += somaLanc(pref, "Impostos");
+    d.gerais += somaLanc(pref, "Despesas gerais");
+    d.mkt += somaLanc(pref, "Marketing e eventos");
+    d.despFin += somaLanc(pref, "Despesas financeiras");
+    d.recFin += somaLanc(pref, "Receitas financeiras", "receita");
+    d.ajuste += somaLanc(pref, "Outras receitas", "receita");
+    d.pv += m.pv; d.lucas += m.lucas; d.perdas += m.perdas;
+  });
+  Object.keys(d).forEach(k => d[k] = r2(d[k]));
+  d.receitaLiq = r2(d.receita - d.das);
+  d.custoVendas = r2(d.cmv + d.lucas);
+  d.lucroBruto = r2(d.receitaLiq - d.custoVendas);
+  d.despOper = r2(d.comissoes + d.pv + d.perdas + d.mkt + d.gerais);
+  d.ebit = r2(d.lucroBruto - d.despOper + d.ajuste);
+  d.resFin = r2(d.recFin - d.despFin);
+  d.lair = r2(d.ebit + d.resFin);
+  d.liquido = d.lair;           // Simples Nacional: IR e CSLL estão no DAS
+  return d;
+}
+
+/* =================== encerramento do ano (exercício) ===================
+   Encerrar o ano Y: guarda a posição de 31/12/Y; o que a conciliação não explicou vira "ajuste de
+   exercícios anteriores" (dentro dos lucros acumulados). O ano fica travado (nada com data até
+   31/12/Y muda sem reabrir) e 31/12/Y passa a ser a abertura do ano seguinte. */
+const exercicios = () => (dados.exercicios = dados.exercicios || {});
+const anosEncerrados = () => Object.keys(exercicios()).map(Number).sort((a, b) => a - b);
+const dataFechada = () => { const a = anosEncerrados(); return a.length ? `${a[a.length - 1]}-12-31` : null; };
+const bloqueado = data => { const f = dataFechada(); return !!(f && data && data <= f); };
+const avisoFechado = () => alert(`O ano ${dataFechada().slice(0, 4)} está encerrado: lançamentos e valores com data até ${dataBR(dataFechada())} não podem ser alterados. Para mudar, reabra o ano na tela Balanço patrimonial.`);
+// o que da ficha pertence ao período encerrado (se mudar, a ficha não pode ser salva)
+function assinaturaFechada(c) {
+  const f = dataFechada(); if (!f || !c) return "";
+  const ate = d => d && d <= f;
+  return JSON.stringify([
+    ate(c.dataCompra) ? [c.dataCompra, c.custo] : null,
+    ate(c.dataVenda) ? [c.dataVenda, c.venda, c.comissao || 0] : null,
+    (c.reparos || []).filter(i => !i.aLancar && ate(i.data)).map(i => [i.id, i.data, i.valor]),
+    (c.posVenda || []).filter(i => ate(i.data)).map(i => [i.id, i.data, i.valor]),
+    (c.pagCompra || []).filter(i => ate(i.pago) || (i.tipo === "avista" && ate(i.vencimento))).map(i => [i.id, i.pago, i.valor, i.valorQuitado]),
+    (c.pagVenda || []).filter(i => ate(i.recebido) || ate(i.perda) || (i.tipo === "avista" && ate(i.vencimento))).map(i => [i.id, i.recebido, i.perda, i.valor, i.valorQuitado])
+  ]);
+}
+
+function balancoEm(p, cache) {
+  const b = posicaoEm(p.fim, p.data, cache);
+  b.lucrosAcum = r2(b.pl - b.capital);      // fechamento do balanço: PL = capital + lucros acumulados
+  // conciliação: abertura (31/12/2025 ou o último ano encerrado antes do período) + lucro da DRE desde então − distribuições
+  const ano = +p.fim.slice(0, 4), enc = anosEncerrados().filter(a => a < ano);
+  const anoAb = enc.length ? enc[enc.length - 1] : +INICIO_CONTABIL.slice(0, 4) - 1;
+  const ex = exercicios()[anoAb];
+  if (ex) { b.lucrosAbertura = ex.lucrosAcum; b.ajusteAnterior = ex.ajuste; }
+  else { const ab = posicaoEm("2025-12", "2025-12-31", cache); b.lucrosAbertura = r2(ab.pl - ab.capital); b.ajusteAnterior = 0; }
+  b.dataAbertura = `${anoAb}-12-31`;
+  b.lucroDre = dreDe({ meses: mesesEntre(`${anoAb + 1}-01`, p.fim) }, cache).liquido;
+  b.distrib = r2(balanco().lancamentos.filter(l => l.tipo === "despesa" && l.categoria === "Distribuição" && l.data > b.dataAbertura && l.data <= p.data).reduce((x, l) => x + l.valor, 0));
+  b.lucrosApurados = r2(b.lucrosAbertura + b.lucroDre - b.distrib);
+  b.diferenca = r2(b.lucrosAcum - b.lucrosApurados);
+  return b;
+}
+function posicaoEm(fim, data, cache) {
+  const a = +fim.slice(0, 4), mi = +fim.slice(5, 7) - 1;
+  const caixa = mesesDo(a)[mi].saldo;
+  let estoque = 0, nEst = 0;
+  dados.carros.forEach(c => {
+    if (!c.dataCompra || c.dataCompra > data || (contas(c).vendido && c.dataVenda <= data)) return;
+    nEst++; estoque += (c.custo || 0) + (c.reparos || []).filter(i => (i.data || c.dataCompra) <= data).reduce((x, i) => x + (+i.valor || 0), 0);
+  });
+  let conta = aPagarLucasInicio(a);
+  for (let i = 0; i <= mi; i++) { const m = mesRes(cache, `${a}-${pad2(i + 1)}`); conta += m.lucas - m.pago + m.acerto; }
+  conta = r2(conta);
+  const ab = abertosEm(data), emp = emprestimosEm(data);
+  const b = { caixa: Math.max(caixa, 0), estoque: r2(estoque), nEst, credLucas: Math.max(-conta, 0), caixaNeg: Math.max(-caixa, 0), salarioLucas: Math.max(conta, 0),
+    receber: ab.receber, pagar: ab.pagar, empCurto: emp.curto, empLongo: emp.longo };
+  b.circulante = r2(b.caixa + b.receber + b.estoque + b.credLucas);
+  b.ativo = b.circulante;
+  b.passivo = r2(b.caixaNeg + b.pagar + b.empCurto + b.salarioLucas);     // passivo circulante
+  b.pnc = b.empLongo;                                                       // passivo não circulante
+  b.pl = r2(b.ativo - b.passivo - b.pnc);
+  const L = balanco().lancamentos;
+  b.capital = r2(L.filter(l => l.tipo === "aporte" && l.data <= data).reduce((x, l) => x + l.valor, 0));
+  return b;
+}
+
+function anosContabeis() {
+  const anos = anosBalanco().filter(a => a >= +INICIO_CONTABIL.slice(0, 4) && a <= +hojeISO().slice(0, 4));
+  if (bAno == null || !anos.includes(bAno)) bAno = anos[anos.length - 1];
+  const sel = $("bAno");
+  if (sel.dataset.anos !== anos.join()) { sel.innerHTML = anos.map(a => `<option>${a}</option>`).join(""); sel.dataset.anos = anos.join(); }
+  sel.value = bAno;
+  sel.hidden = $("pPeriodo").value === "ano";
+}
+// tabela contábil: linhas [rótulo, valor(p), tipo] — tipo: "", "rec" (recuado), "sub", "tot", "ind" (indicador), "titulo"
+function tabelaContabil(id, ps, linhas) {
+  const fmt = (v, f) => v == null || !isFinite(v) || (!f && Math.abs(v) < 0.005) ? "—" : f === "pct" ? pct(v) : f === "idx" ? v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : f === "int" ? Math.round(v).toLocaleString("pt-BR") : f === "dias" ? Math.round(v) + " dias" : moeda(v);
+  $(id).innerHTML = `<thead><tr><th></th>${ps.map(p => `<th class="${p.atual ? "atual" : ""}">${p.nome}${p.atual ? "<br><small>até hoje</small>" : ""}</th>`).join("")}</tr></thead><tbody>` +
+    linhas.map(([rot, fn, tipo, f]) => tipo === "titulo"
+      ? `<tr class="titulo"><td colspan="${ps.length + 1}">${rot}</td></tr>`
+      : `<tr class="${tipo || ""}"><td class="${tipo === "rec" ? "rec" : ""}">${rot}</td>${ps.map(p => { if (p.vazio) return "<td>—</td>"; const v = fn(p); return `<td class="${typeof v === "number" && v < -0.004 && f !== "pct" ? "neg" : ""}">${fmt(v, f)}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+}
+
+function renderDre() {
+  anosContabeis();
+  const cache = {}, ps = periodosContabeis();
+  ps.forEach(p => { if (!p.vazio) { p.d = dreDe(p, cache); p.b = balancoEm(p, cache); } });
+  const div = (a, b) => b ? a / b : null;
+  tabelaContabil("tDre", ps, [
+    ["Receita bruta de vendas de veículos", p => p.d.receita, "sub"],
+    ["(−) Deduções: Simples Nacional (DAS)", p => -p.d.das, "rec"],
+    ["= Receita operacional líquida", p => p.d.receitaLiq, "sub"],
+    ["(−) Custo dos veículos vendidos (compra + reparos)", p => -p.d.cmv, "rec"],
+    ["(−) Remuneração do Lucas pelo trabalho na loja (50% do resultado da operação)", p => -p.d.lucas, "rec"],
+    ["= Lucro bruto", p => p.d.lucroBruto, "sub"],
+    ["(−) Despesas com vendas: comissões e custos operacionais", p => -p.d.comissoes, "rec"],
+    ["(−) Despesas com vendas: garantias e pós-venda", p => -p.d.pv, "rec"],
+    ["(−) Perdas com clientes (parcelas não recebidas)", p => -p.d.perdas, "rec"],
+    ["(−) Despesas com vendas: marketing, patrocínios e eventos", p => -p.d.mkt, "rec"],
+    ["(−) Despesas gerais e administrativas", p => -p.d.gerais, "rec"],
+    ["(±) Outras receitas e despesas operacionais (outras receitas; carros em parceria sem ficha nos meses da planilha)", p => p.d.ajuste, "rec"],
+    ["= Resultado antes do resultado financeiro (EBIT)", p => p.d.ebit, "sub"],
+    ["(+) Receitas financeiras", p => p.d.recFin, "rec"],
+    ["(−) Despesas financeiras", p => -p.d.despFin, "rec"],
+    ["= Resultado antes dos tributos sobre o lucro (LAIR)", p => p.d.lair, "sub"],
+    ["(−) IR e CSLL (incluídos no DAS — Simples Nacional)", () => 0, "rec"],
+    ["= Lucro líquido do período", p => p.d.liquido, "tot"],
+    ["Indicadores", null, "titulo"],
+    ["Veículos vendidos", p => p.d.carros, "ind", "int"],
+    ["Ticket médio por veículo", p => div(p.d.receita, p.d.carros), "ind"],
+    ["Dias médios em estoque (vendidos)", p => div(p.d.dias, p.d.carros), "ind", "dias"],
+    ["Margem bruta (lucro bruto ÷ receita líquida)", p => div(p.d.lucroBruto, p.d.receitaLiq), "ind", "pct"],
+    ["Margem operacional (EBIT ÷ receita líquida)", p => div(p.d.ebit, p.d.receitaLiq), "ind", "pct"],
+    ["Margem líquida (lucro líquido ÷ receita líquida)", p => div(p.d.liquido, p.d.receitaLiq), "ind", "pct"],
+    ["Carga do Simples (DAS ÷ receita bruta)", p => div(p.d.das, p.d.receita), "ind", "pct"],
+    ["Giro do ativo (receita líquida ÷ ativo no fim)", p => div(p.d.receitaLiq, p.b.ativo), "ind", "pct"],
+    ["ROE (lucro líquido ÷ patrimônio líquido no fim)", p => div(p.d.liquido, p.b.pl), "ind", "pct"]
+  ]);
+  $("nDre").textContent = "Modelo da Lei 6.404/76 (S.A.) para empresa do Simples Nacional: o DAS é dedução da receita e já inclui IR e CSLL. Receita, custo e comissões vêm das fichas dos veículos vendidos no período; DAS (tipo \"Impostos\"), despesas gerais e resultado financeiro do livro caixa; garantias e a remuneração do Lucas da tela Resultado. A remuneração do Lucas é custo das vendas (pagamento pelo trabalho), não distribuição. Distribuições aos sócios não passam pela DRE: aparecem no balanço. Meses até ago/2026 usam o resultado fechado da planilha; a diferença para as fichas (carros em parceria sem ficha) aparece em \"Outras receitas e despesas operacionais\".";
+}
+
+function renderExercicio() {
+  const hojeAno = +hojeISO().slice(0, 4), enc = anosEncerrados();
+  const prox = enc.length ? enc[enc.length - 1] + 1 : +INICIO_CONTABIL.slice(0, 4);
+  const partes = [];
+  if (enc.length) partes.push(`Anos encerrados: ${enc.map(a => `<b>${a}</b> (ajuste ${moeda(exercicios()[a].ajuste)})`).join(", ")} <button class="btn" id="btnReabrir">Reabrir ${enc[enc.length - 1]}</button>`);
+  partes.push(prox < hojeAno
+    ? `<button class="btn primario" id="btnEncerrar">Encerrar o ano ${prox}</button> fecha ${prox} (nada com data até 31/12/${prox} poderá ser alterado) e começa ${prox + 1} com a diferença zerada.`
+    : `O encerramento de ${prox} fica disponível a partir de 01/01/${prox + 1}.`);
+  $("exercicioBox").innerHTML = `<div class="aviso ${enc.length ? "ok" : "warn"}" style="color:var(--text)">${partes.join(" &nbsp;·&nbsp; ")}</div>`;
+  if ($("btnEncerrar")) $("btnEncerrar").onclick = () => encerrarAno(prox);
+  if ($("btnReabrir")) $("btnReabrir").onclick = () => reabrirAno(enc[enc.length - 1]);
+}
+function encerrarAno(ano) {
+  if (!Nuvem.dono) { alert("Só o administrador pode encerrar ou reabrir o ano."); return; }
+  const cache = {}, b = balancoEm({ fim: `${ano}-12`, data: `${ano}-12-31` }, cache);
+  const msg = `Encerrar o ano ${ano}?\n\nPosição em 31/12/${ano}:\n• Patrimônio líquido: ${moeda(b.pl)}\n• Capital social: ${moeda(b.capital)}\n• Lucros acumulados (balanço): ${moeda(b.lucrosAcum)}\n• Lucros apurados (DRE): ${moeda(b.lucrosApurados)}\n• Diferença que vira AJUSTE DE EXERCÍCIOS ANTERIORES: ${moeda(b.diferenca)}\n\nDepois de encerrar, nada com data até 31/12/${ano} poderá ser alterado (a não ser reabrindo o ano), e ${ano + 1} começa com a diferença zerada.`;
+  if (!confirm(msg)) return;
+  exercicios()[ano] = { encerradoEm: hojeISO(), pl: b.pl, capital: b.capital, lucrosAcum: b.lucrosAcum, lucrosApurados: b.lucrosApurados, ajuste: b.diferenca };
+  gravar(`Ano ${ano} encerrado · ajuste de exercícios anteriores: ${moeda(b.diferenca)}`);
+}
+function reabrirAno(ano) {
+  if (!Nuvem.dono) { alert("Só o administrador pode encerrar ou reabrir o ano."); return; }
+  if (anosEncerrados().slice(-1)[0] !== ano) return;
+  if (!confirm(`Reabrir o ano ${ano}? Os lançamentos até 31/12/${ano} voltam a poder ser alterados, e o ajuste de ${moeda(exercicios()[ano].ajuste)} deixa de existir (a diferença volta a aparecer até ser encerrado de novo).`)) return;
+  delete exercicios()[ano];
+  gravar(`Ano ${ano} reaberto`);
+}
+
+function renderPatrimonial() {
+  renderExercicio();
+  anosContabeis();
+  const cache = {}, ps = periodosContabeis();
+  ps.forEach(p => { if (!p.vazio) { p.b = balancoEm(p, cache); p.nome += `<br><small>${dataBR(p.data)}</small>`; } });
+  const div = (a, b) => b ? a / b : null;
+  tabelaContabil("tPat", ps, [
+    ["Ativo", null, "titulo"],
+    ["Ativo circulante", p => p.b.circulante, "sub"],
+    ["Caixa e equivalentes de caixa", p => p.b.caixa, "rec"],
+    ["Clientes a receber (vendas a prazo)", p => p.b.receber, "rec"],
+    ["Estoques: veículos para revenda (custo)", p => p.b.estoque, "rec"],
+    ["Outros créditos: prejuízo a descontar da remuneração do Lucas", p => p.b.credLucas, "rec"],
+    ["Ativo não circulante (imobilizado)", () => 0, "sub"],
+    ["= Total do ativo", p => p.b.ativo, "tot"],
+    ["Passivo e patrimônio líquido", null, "titulo"],
+    ["Passivo circulante", p => p.b.passivo, "sub"],
+    ["Saldo bancário devedor (caixa negativo)", p => p.b.caixaNeg, "rec"],
+    ["Fornecedores a pagar (compras a prazo)", p => p.b.pagar, "rec"],
+    ["Empréstimos e financiamentos (vencem em até 12 meses)", p => p.b.empCurto, "rec"],
+    ["Remuneração do Lucas a pagar", p => p.b.salarioLucas, "rec"],
+    ["Passivo não circulante", p => p.b.pnc, "sub"],
+    ["Empréstimos e financiamentos (após 12 meses)", p => p.b.empLongo, "rec"],
+    ["Patrimônio líquido", p => p.b.pl, "sub"],
+    ["Capital social (aportes dos sócios)", p => p.b.capital, "rec"],
+    ["Lucros acumulados", p => p.b.lucrosAcum, "rec"],
+    ["= Total do passivo e patrimônio líquido", p => r2(p.b.passivo + p.b.pnc + p.b.pl), "tot"],
+    ["Conciliação dos lucros acumulados", null, "titulo"],
+    ["Lucros acumulados na abertura (31/12 do último ano encerrado)", p => p.b.lucrosAbertura, "rec"],
+    ["    dos quais: ajuste de exercícios anteriores (encerramento)", p => p.b.ajusteAnterior, "ind"],
+    ["(+) Lucro líquido desde a abertura (DRE)", p => p.b.lucroDre, "rec"],
+    ["(−) Distribuições aos sócios", p => -p.b.distrib, "rec"],
+    ["= Lucros acumulados apurados", p => p.b.lucrosApurados, "sub"],
+    ["Diferença a conferir (balanço − apurado)", p => p.b.diferenca, "rec"],
+    ["Indicadores", null, "titulo"],
+    ["Veículos em estoque", p => p.b.nEst, "ind", "int"],
+    ["Liquidez corrente (ativo circulante ÷ passivo circulante)", p => p.b.passivo ? p.b.circulante / p.b.passivo : null, "ind", "idx"],
+    ["Liquidez imediata (caixa ÷ passivo circulante)", p => p.b.passivo ? p.b.caixa / p.b.passivo : null, "ind", "idx"],
+    ["Endividamento geral (passivo total ÷ ativo)", p => div(p.b.passivo + p.b.pnc, p.b.ativo), "ind", "pct"],
+    ["Estoque ÷ ativo", p => div(p.b.estoque, p.b.ativo), "ind", "pct"],
+    ["Capital social ÷ patrimônio líquido", p => div(p.b.capital, p.b.pl), "ind", "pct"]
+  ]);
+  $("nPat").textContent = "Modelo da Lei 6.404/76 (S.A.). Posição no último dia de cada período (ou hoje, no período atual). Caixa = saldo do livro caixa; estoque = compra + reparos (até a data) das fichas dos veículos no pátio; capital = soma dos aportes do livro caixa; lucros acumulados = patrimônio líquido − capital. A conciliação parte da posição de 31/12/2025, soma o lucro líquido da DRE e desconta as distribuições: \"Diferença a conferir\" diferente de zero indica algo fora do lugar (ficha com valor diferente do livro caixa, lançamento faltando, carro em parceria sem ficha).";
+}
+$("pPeriodo").onchange = () => render();
+
+/* relatório do livro caixa: mês ou ano (do ano escolhido no topo) */
+$("btnRelLivro").onclick = () => {
+  const ano = bAno ?? +hojeISO().slice(0, 4);
+  $("lvMes").innerHTML = MESES.map((n, i) => `<option value="${i}">${n} de ${ano}</option>`).join("");
+  $("lvMes").value = bMes ?? +hojeISO().slice(5, 7) - 1;
+  $("lvPeriodo").value = "mes"; $("lvcMes").hidden = false;
+  $("lvInfo").textContent = `Ano ${ano}. Para outro ano, troque o ano no topo da tela antes.`;
+  $("dlgLivro").showModal();
+};
+$("lvPeriodo").onchange = () => { $("lvcMes").hidden = $("lvPeriodo").value !== "mes"; };
+$("lvCancelar").onclick = () => $("dlgLivro").close();
+$("lvGerar").onclick = () => {
+  const mes = $("lvPeriodo").value === "mes" ? +$("lvMes").value : null;
+  $("dlgLivro").close();
+  relatorioLivro(bAno ?? +hojeISO().slice(0, 4), mes);
+};
+function relatorioLivro(ano, mes) {
+  const hoje = hojeISO().slice(0, 7), ms = mesesDo(ano);
+  // ano inteiro: os meses até o atual (ou com lançamentos); mês: só ele
+  const sel = mes == null ? ms.filter(m => `${ano}-${pad2(m.i + 1)}` <= hoje || m.ls.length) : [ms[mes]];
+  const ref = mes == null ? String(ano) : `${MESES[mes]} de ${ano}`;
+  const titulo = tituloRelatorio("Livro Caixa", ref);
+  const tot = k => r2(sel.reduce((a, m) => a + m[k], 0));
+  const ls = sel.flatMap(m => m.ls);
+  const porCat = {};
+  ls.filter(l => l.tipo === "despesa").forEach(l => { const c = l.categoria || "Outros"; porCat[c] = r2((porCat[c] || 0) + l.valor); });
+  const b = (r, v) => `<div><span>${r}</span><b>${v}</b></div>`;
+  let html = cabecalhoRelatorio(titulo) +
+    `<div class="r-res">${b("Caixa no início", moeda(sel[0].caixa))}${b("Receitas", moeda(tot("receitas")))}${b("Aportes", moeda(tot("aportes")))}${b("Despesas", moeda(tot("despesas")))}` +
+    `${b("Caixa no fim", moeda(sel[sel.length - 1].saldo))}${b("Lançamentos", ls.length)}</div>`;
+  if (mes == null) html += `<h2>Mês a mês</h2><table><thead><tr><th>Mês</th><th class="n">Caixa inicial</th><th class="n">Receitas</th><th class="n">Aportes</th><th class="n">Despesas</th><th class="n">Saldo</th></tr></thead><tbody>` +
+    sel.map(m => `<tr><td>${m.nome}</td><td class="n">${moeda(m.caixa)}</td><td class="n">${moeda(m.receitas)}</td><td class="n">${moeda(m.aportes)}</td><td class="n">${moeda(m.despesas)}</td><td class="n">${moeda(m.saldo)}</td></tr>`).join("") +
+    `</tbody><tfoot><tr><td>Total</td><td class="n">${moeda(sel[0].caixa)}</td><td class="n">${moeda(tot("receitas"))}</td><td class="n">${moeda(tot("aportes"))}</td><td class="n">${moeda(tot("despesas"))}</td><td class="n">${moeda(sel[sel.length - 1].saldo)}</td></tr></tfoot></table>`;
+  const cats = Object.entries(porCat).sort((x, y) => y[1] - x[1]);
+  if (cats.length) html += `<h2>Despesas por tipo</h2><table><tbody>${cats.map(([c, v]) => `<tr><td>${esc(c)}</td><td class="n">${moeda(v)}</td><td class="n">${pct(v / tot("despesas"))}</td></tr>`).join("")}</tbody></table>`;
+  const tabela = (tit, tipo, rotCat) => {
+    const l = ls.filter(x => x.tipo === tipo);
+    return `<h2>${tit}</h2>` + (l.length ? `<table><thead><tr><th>Data</th>${rotCat ? `<th>${rotCat}</th>` : ""}<th>Descrição</th><th class="n">Valor</th></tr></thead><tbody>` +
+      l.map(x => `<tr><td>${dataBR(x.data)}</td>${rotCat ? `<td>${esc(x.categoria)}</td>` : ""}<td>${esc(x.descricao)}</td><td class="n">${moeda(x.valor)}</td></tr>`).join("") +
+      `</tbody><tfoot><tr><td colspan="${rotCat ? 3 : 2}">Total</td><td class="n">${moeda(r2(l.reduce((a, x) => a + x.valor, 0)))}</td></tr></tfoot></table>` : "<p>Nenhum.</p>");
+  };
+  html += tabela("Receitas", "receita") + tabela("Despesas", "despesa", "Tipo") + tabela("Aportes e retiradas", "aporte", "Sócio");
+  if (ano >= ANO_RESULTADO) {
+    const ev = eventosLucas(), notas = sel.flatMap(m => (ev[`${ano}-${pad2(m.i + 1)}`] || []).map(t => (mes == null ? m.nome + ": " : "") + t));
+    if (notas.length) html += `<h2>Anotações</h2><ul>${notas.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+  }
+  $("relatorio").innerHTML = html;
+  imprimirRelatorio(titulo);
+}
+
+/* =================== eventos e início =================== */
+$("abas").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; aba = b.dataset.aba; ordem = { col: null, dir: 1 }; document.querySelectorAll("#abas button").forEach(x => x.classList.toggle("ativa", x === b)); render(); };
+$("busca").oninput = render;
+$("tabela").onclick = ev => {
+  const th = ev.target.closest("th[data-col]");
+  if (th) { const k = th.dataset.col; ordem = { col: k, dir: ordem.col === k ? -ordem.dir : 1 }; render(); return; }
+  const tr = ev.target.closest("tr[data-id]");
+  if (tr) abrirFicha(dados.carros.find(c => c.id === tr.dataset.id));
+};
+$("btnNovo").onclick = () => abrirFicha(null);
+document.addEventListener("blur", ev => {   // ao sair do campo, o valor fica no formato 1.234,56
+  if (ev.target.matches && ev.target.matches("input.dinheiro")) { const v = lerDinheiro(ev.target.value); if (v != null && !isNaN(v)) ev.target.value = paraCampo(v); }
+}, true);
+$("modos").addEventListener("change", () => { if (modo !== "historico") Historico.desligar(); });
+</script>
+<script src="config.js?v=20261230a"></script>
+<script src="nuvem-firebase.js?v=20261230a"></script>
+<script src="nuvem.js?v=20261230a"></script>
+</body>
+</html>
