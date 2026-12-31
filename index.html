@@ -125,7 +125,9 @@ table.contabil th.atual{background:var(--accent-soft)}
 tr.atrasado td{background:var(--bad-soft)}
 .btn.alterna.ligado{background:var(--accent);border-color:var(--accent);color:#fff}
 .selo.parc{background:var(--accent-soft);color:var(--accent)}
-#rTabela td.fechado{color:var(--muted);font-size:11px}
+#rTabela .fechado{color:var(--muted);font-size:11px;font-weight:400}
+#rTabela .div{border-left:2px solid var(--accent)}
+#rTabela{font-size:11.5px}#rTabela .apagar{white-space:normal}@media (max-width:1450px){#rTabela{font-size:10.2px;letter-spacing:-.1px}#rTabela th{font-size:9px!important}}#rTabela th{white-space:normal;vertical-align:bottom;font-size:10px;letter-spacing:0}#rTabela th,#rTabela td{padding-left:3px;padding-right:3px}
 .r-socios{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
 #modos{margin-right:8px;font-weight:600;color:var(--accent);border-color:var(--accent);padding:6px 10px;min-width:150px}
 #bMeses tbody tr.sel{background:var(--accent-soft);font-weight:600}
@@ -150,6 +152,11 @@ tr.atrasado td{background:var(--bad-soft)}
   #relatorio table{font-size:9.5pt}
   #relatorio th{position:static;color:#333}
   @page{margin:14mm}
+  @page paisagem{size:A4 landscape;margin:10mm}
+  #relatorio .paisagem{page:paisagem}
+  #relatorio .paisagem th{white-space:normal;vertical-align:bottom}
+  #relatorio .paisagem .r-res{grid-template-columns:repeat(5,1fr)}
+  #relatorio .paisagem table.larga{font-size:7pt}#relatorio .paisagem table.larga td{padding:4px 3px}#relatorio .paisagem .fechado{font-size:5.5pt}
 }
 #relatorio h1{font-size:18pt;margin:0}
 #relatorio .marca-imp{display:flex;align-items:center;gap:14px;padding-bottom:8px;border-bottom:2.5pt solid #e0161e;margin-bottom:8px}
@@ -230,6 +237,7 @@ body.trancado>header,body.trancado>main{visibility:hidden}
   <section id="vResultado" hidden>
     <div class="cartoes" id="rCartoes"></div>
     <div class="tabela-wrap"><table id="rTabela"></table></div>
+    <p class="nota-c" id="nResultado"></p>
     <div id="rDetalhe"></div>
   </section>
   <section id="vFinanceiro" hidden>
@@ -1810,6 +1818,9 @@ function resultadoDo(ano) {
     }
     m.saldo = r2(m.vendas - m.pv - m.oper - m.gerais - m.impostos - m.perdas);
     m.lucas = r2(m.saldo / 2); m.firma = r2(m.saldo - m.lucas);
+    // divisão do lucro que sobra depois do salário do Lucas (mesmos percentuais e arredondamento de socios())
+    m.lLuiz = r2(m.firma * PARTE_LUCROS.Luiz); m.lFilipe = r2(m.firma * PARTE_LUCROS.Filipe); m.lLucas = r2(m.firma - m.lLuiz - m.lFilipe);
+    m.retirado = somaLanc(pref, "Distribuição"); m.ganho = r2(m.firma - m.retirado);
     m.pago = somaLanc(pref, "Salário Lucas");
     // acertos feitos fora do caixa (só mexem na conta do Lucas): valor positivo = diferença já acertada
     m.acertos = (dados.acertosLucas || []).filter(x => x.data.startsWith(pref));
@@ -1819,7 +1830,7 @@ function resultadoDo(ano) {
 }
 // "Descontar do Lucas": prejuízo ainda não descontado (conta negativa); salário não pago aparece como "a pagar"
 const celDescontar = v => v < -0.009 ? `<td class="n neg">${moeda(-v)}</td>`
-  : v > 0.009 ? `<td class="n" title="Salário ainda não pago">a pagar ${moeda(v)}</td>` : `<td class="n"><span style="color:var(--muted)">—</span></td>`;
+  : v > 0.009 ? `<td class="n apagar" title="Salário ainda não pago">a pagar ${moeda(v)}</td>` : `<td class="n"><span style="color:var(--muted)">—</span></td>`;
 // conta do Lucas: a pagar no início do ano (vem dos anos anteriores, a partir de 2026)
 function aPagarLucasInicio(ano) {
   if (ano <= ANO_RESULTADO) return 0;
@@ -1866,10 +1877,11 @@ function renderResultado() {
 
   const v = (x, neg) => `<td class="n ${neg && x < 0 ? "neg" : ""}">${x ? moeda(x) : '<span style="color:var(--muted)">—</span>'}</td>`;
   if (rMes == null) { const com = ms.filter(m => !m.futuro && (m.vendas || m.pv || m.gerais || m.impostos || m.pago)); rMes = com.length ? com[com.length - 1].i : mesAtual; }
-  $("rTabela").innerHTML = `<thead><tr><th>Mês</th><th class="n" title="Venda − custo do carro (compra + reparos)">Saldo das vendas</th><th class="n">Gastos pós-venda</th><th class="n" title="Comissões e outros lançamentos do tipo Operacional">Custos operacionais</th><th class="n">Despesas gerais e marketing</th><th class="n">Impostos (DAS)</th><th class="n">Perdas c/ clientes</th><th class="n">Saldo mensal</th><th class="n">Salário Lucas (50%)</th><th class="n">Firma (50%)</th><th class="n">Pago ao Lucas</th><th class="n">Descontar do Lucas</th><th></th></tr></thead><tbody>` +
-    ms.map(m => m.futuro && !m.pago ? `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}</td><td colspan="12" style="color:var(--muted)"></td></tr>` :
-      `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}</td>${v(m.vendas, 1)}${v(m.pv)}${v(m.oper)}${v(m.gerais)}${v(m.impostos)}${v(m.perdas)}${v(m.saldo, 1)}${v(m.lucas, 1)}${v(m.firma, 1)}${v(m.pago)}${celDescontar(m.aPagar)}<td class="fechado">${m.fechado ? "planilha" : ""}</td></tr>`).join("") +
-    `</tbody><tfoot><tr><td>Ano ${bAno}</td><td class="n">${moeda(tot("vendas"))}</td><td class="n">${moeda(tot("pv"))}</td><td class="n">${moeda(tot("oper"))}</td><td class="n">${moeda(tot("gerais"))}</td><td class="n">${moeda(tot("impostos"))}</td><td class="n">${moeda(tot("perdas"))}</td><td class="n">${moeda(tot("saldo"))}</td><td class="n">${moeda(tot("lucas"))}</td><td class="n">${moeda(tot("firma"))}</td><td class="n">${moeda(tot("pago"))}</td>${celDescontar(devendoLucas)}<td></td></tr></tfoot>`;
+  $("rTabela").innerHTML = `<thead><tr><th>Mês</th><th class="n" title="Venda − custo do carro (compra + reparos)">Saldo das vendas</th><th class="n">Gastos pós-venda</th><th class="n" title="Comissões e outros lançamentos do tipo Operacional">Custos operacionais</th><th class="n">Despesas gerais e marketing</th><th class="n">Impostos (DAS)</th><th class="n">Perdas c/ clientes</th><th class="n">Saldo mensal</th><th class="n">Salário Lucas (50%)</th><th class="n">Firma (50%)</th><th class="n">Pago ao Lucas</th><th class="n">Descontar do Lucas</th><th class="n div" title="50% do lucro que fica depois do salário do Lucas">Lucro do Lucas (50%)</th><th class="n" title="25% do lucro que fica depois do salário do Lucas">Lucro do Luiz (25%)</th><th class="n" title="25% do lucro que fica depois do salário do Lucas">Lucro do Filipe (25%)</th><th class="n" title="Firma (50%) − lucros retirados pelos sócios">Ganho de capital final</th></tr></thead><tbody>` +
+    ms.map(m => m.futuro && !m.pago ? `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}</td><td colspan="15" style="color:var(--muted)"></td></tr>` :
+      `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}${m.fechado ? ' <small class="fechado">planilha</small>' : ""}</td>${v(m.vendas, 1)}${v(m.pv)}${v(m.oper)}${v(m.gerais)}${v(m.impostos)}${v(m.perdas)}${v(m.saldo, 1)}${v(m.lucas, 1)}${v(m.firma, 1)}${v(m.pago)}${celDescontar(m.aPagar)}${v(m.lLucas, 1).replace('class="n', 'class="div n')}${v(m.lLuiz, 1)}${v(m.lFilipe, 1)}<td class="n ${m.ganho < 0 ? "neg" : m.ganho > 0 ? "pos" : ""}"><b>${moeda(m.ganho)}</b></td></tr>`).join("") +
+    `</tbody><tfoot><tr><td>Ano ${bAno}</td><td class="n">${moeda(tot("vendas"))}</td><td class="n">${moeda(tot("pv"))}</td><td class="n">${moeda(tot("oper"))}</td><td class="n">${moeda(tot("gerais"))}</td><td class="n">${moeda(tot("impostos"))}</td><td class="n">${moeda(tot("perdas"))}</td><td class="n">${moeda(tot("saldo"))}</td><td class="n">${moeda(tot("lucas"))}</td><td class="n">${moeda(tot("firma"))}</td><td class="n">${moeda(tot("pago"))}</td>${celDescontar(devendoLucas)}<td class="div n">${moeda(tot("lLucas"))}</td><td class="n">${moeda(tot("lLuiz"))}</td><td class="n">${moeda(tot("lFilipe"))}</td><td class="n">${moeda(tot("ganho"))}</td></tr></tfoot>`;
+  $("nResultado").textContent = `O lucro que fica depois do salário do Lucas (Firma 50%) é dividido em 50% Lucas, 25% Luiz e 25% Filipe. Ganho de capital final = Firma (50%) − lucros já retirados pelos sócios (tipo “Distribuição”)${tot("retirado") ? `: ${moeda(tot("retirado"))} em ${bAno}` : `; em ${bAno} não houve retirada`}. Aportes não contam como ganho.`;
 
   const m = ms[rMes];
   const lancsDe = cat => balanco().lancamentos.filter(l => l.tipo === "despesa" && l.categoria === cat && l.data.startsWith(m.pref)).sort((a, b) => a.data < b.data ? -1 : 1);
@@ -1959,10 +1971,10 @@ $("btnImprimirRes").onclick = () => {
     return;
   }
   const titulo = tituloRelatorio("Resultado e Divisão do Lucro", String(bAno));
-  $("relatorio").innerHTML = cabecalhoRelatorio(titulo) +
+  $("relatorio").innerHTML = '<div class="paisagem">' + cabecalhoRelatorio(titulo) +
     `<div class="r-res">${[...$("rCartoes").children].map(c => `<div><span>${c.querySelector(".rot").textContent}</span><b>${c.querySelector(".val").textContent}</b></div>`).join("")}</div>` +
-    `<h2>Mês a mês</h2>${$("rTabela").outerHTML}` +
-    `<h2>Sócios</h2><div class="r-res">${[...document.querySelectorAll("#rDetalhe .r-socios .cartao")].slice(0, 3).map(c => `<div><span>${c.querySelector(".rot").textContent}</span><b>${c.querySelector(".val").textContent}</b></div>`).join("")}</div>`;
+    `<h2>Mês a mês</h2>${$("rTabela").outerHTML.replace("<table", '<table class="larga"')}<p style="font-size:8pt;color:#555;margin:4px 0 0">${$("nResultado").textContent}</p>` +
+    `<h2>Sócios</h2><div class="r-res">${[...document.querySelectorAll("#rDetalhe .r-socios .cartao")].slice(0, 3).map(c => `<div><span>${c.querySelector(".rot").textContent}</span><b>${c.querySelector(".val").textContent}</b></div>`).join("")}</div></div>`;
   imprimirRelatorio(titulo);
 };
 
@@ -2285,8 +2297,8 @@ document.addEventListener("blur", ev => {   // ao sair do campo, o valor fica no
 }, true);
 $("modos").addEventListener("change", () => { if (modo !== "historico") Historico.desligar(); });
 </script>
-<script src="config.js?v=20261231c"></script>
-<script src="nuvem-firebase.js?v=20261231c"></script>
-<script src="nuvem.js?v=20261231c"></script>
+<script src="config.js?v=20261231d"></script>
+<script src="nuvem-firebase.js?v=20261231d"></script>
+<script src="nuvem.js?v=20261231d"></script>
 </body>
 </html>
