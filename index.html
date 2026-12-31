@@ -220,6 +220,7 @@ body.trancado>header,body.trancado>main{visibility:hidden}
   <section id="vCarros">
     <div class="cartoes" id="cartoes"></div>
     <div class="tabela-wrap"><table id="tabela"></table></div>
+    <p class="nota-c" id="nRetorno" hidden></p>
   </section>
   <section id="vBalanco" hidden>
     <div class="cartoes" id="bCartoes"></div>
@@ -551,11 +552,11 @@ function contas(c) {
   const custoTotal = (c.custo || 0) + reparos;
   const vendido = !!(c.dataVenda && c.venda != null);
   const saldo = vendido ? c.venda - (c.comissao || 0) - custoTotal - pv : null;
-  const investido = custoTotal + (c.comissao || 0) + pv;
+  const investido = custoTotal + pv;     // dinheiro investido: compra + reparos + pós-venda (a comissão fica de fora, a pedido)
   return {
     reparos, pv, custoTotal, vendido, saldo,
     margem: vendido && c.venda ? saldo / c.venda : null,          // lucro ÷ preço de venda
-    retorno: vendido && investido ? saldo / investido : null,     // lucro ÷ valor investido (a "margem" da planilha antiga)
+    retorno: vendido && investido ? saldo / investido : null,     // lucro (já descontada a comissão) ÷ investido
     dias: c.dataCompra ? diasEntre(c.dataCompra, c.dataVenda || hojeISO()) : null,
     garantiaAte: vendido ? somarDias(c.dataVenda, GARANTIA_DIAS) : null,
     emGarantia: vendido && diasEntre(hojeISO(), somarDias(c.dataVenda, GARANTIA_DIAS)) >= 0
@@ -563,6 +564,7 @@ function contas(c) {
 }
 // reparos feitos/combinados cujo preço ainda não se sabe ("a lançar"): impedem a venda até ter valor
 const reparosALancar = c => (c.reparos || []).filter(i => i.aLancar);
+const NOTA_RETORNO = "* Retorno = saldo ÷ dinheiro investido no carro (compra + reparos + pós-venda). A comissão não entra no valor investido, mas já está descontada do saldo. Margem = saldo ÷ preço de venda.";
 const nomeCarro = c => [c.modelo, c.cor, c.ano ? String(c.ano).slice(-2) : ""].filter(Boolean).join(" ");
 
 /* =================== dados (navegador + arquivo na pasta) =================== */
@@ -584,11 +586,11 @@ const COLS = {
   ],
   garantia: [
     ["carro", "Carro"], ["dataVenda", "Venda"], ["venda", "Valor venda", 1], ["custoTotal", "Custo total", 1], ["comissao", "Comissão", 1],
-    ["pv", "Pós-venda", 1], ["saldo", "Saldo", 1], ["margem", "Margem", 1], ["retorno", "Retorno", 1], ["garantia", "Garantia até"], ["restam", "Dias restantes", 1]
+    ["pv", "Pós-venda", 1], ["saldo", "Saldo", 1], ["margem", "Margem", 1], ["retorno", "Retorno*", 1], ["garantia", "Garantia até"], ["restam", "Dias restantes", 1]
   ],
   vendidos: [
     ["carro", "Carro"], ["dataCompra", "Compra"], ["dataVenda", "Venda"], ["custoTotal", "Custo total", 1], ["venda", "Valor venda", 1],
-    ["comissao", "Comissão", 1], ["pv", "Pós-venda", 1], ["saldo", "Saldo", 1], ["margem", "Margem", 1], ["retorno", "Retorno", 1], ["dias", "Dias", 1]
+    ["comissao", "Comissão", 1], ["pv", "Pós-venda", 1], ["saldo", "Saldo", 1], ["margem", "Margem", 1], ["retorno", "Retorno*", 1], ["dias", "Dias", 1]
   ],
   todos: [
     ["carro", "Carro"], ["situacao", "Situação"], ["dataCompra", "Compra"], ["custoTotal", "Custo total", 1], ["dataVenda", "Venda"],
@@ -637,6 +639,7 @@ function renderCarros() {
   ls.sort((a, b) => { const x = a[col], y = b[col]; return (x == null) - (y == null) || (x < y ? -1 : x > y ? 1 : 0) * dir; });
 
   const cols = COLS[aba];
+  $("nRetorno").textContent = NOTA_RETORNO; $("nRetorno").hidden = !cols.some(c => c[0] === "retorno");
   const t = $("tabela");
   if (!ls.length) {
     t.innerHTML = `<tbody><tr><td class="vazio">${dados.carros.length ? "Nenhum carro aqui." : "Nenhum carro cadastrado ainda."}</td></tr></tbody>`;
@@ -667,7 +670,7 @@ function renderCarros() {
     if (k === "dias") return `<td class="n">média ${Math.round(total("dias") / ls.length)}</td>`;
     if (k === "restam") return "<td></td>";
     if (k === "margem") return `<td class="n">${pct(total("venda") ? total("saldo") / total("venda") : null)}</td>`;
-    if (k === "retorno") { const inv = ls.reduce((a, l) => a + l.custoTotal + l.comissao + l.pv, 0); return `<td class="n">${pct(total("saldo") / inv)}</td>`; }
+    if (k === "retorno") { const inv = ls.reduce((a, l) => a + l.custoTotal + l.pv, 0); return `<td class="n">${pct(total("saldo") / inv)}</td>`; }
     return num ? `<td class="n">${moeda(total(k))}</td>` : "<td></td>";
   }).join("");
   t.innerHTML = `<thead><tr>${cols.map(([k, r, num]) => `<th data-col="${k}" class="${num ? "n" : ""}">${r}${ordem.col === k ? (ordem.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>` +
@@ -951,7 +954,7 @@ function atualizarFicha() {
   $("resumoFicha").innerHTML =
     bloco("Reparos", moeda(k.reparos) + (al.length ? ` <small class="neg">+ ${al.length} a lançar</small>` : "")) + bloco("Custo total", moeda(k.custoTotal)) +
     bloco(k.vendido ? "Dias em estoque" : "Dias no pátio", k.dias ?? "—") +
-    (k.vendido ? bloco("Saldo do carro", moeda(k.saldo), k.saldo < 0 ? "neg" : "pos") + bloco("Margem (sobre a venda)", pct(k.margem)) + bloco("Retorno (sobre o investido)", pct(k.retorno)) +
+    (k.vendido ? bloco("Saldo do carro", moeda(k.saldo), k.saldo < 0 ? "neg" : "pos") + bloco("Margem (sobre a venda)", pct(k.margem)) + bloco("Retorno (investido sem a comissão)", pct(k.retorno)) +
       bloco("Garantia", k.emGarantia ? "até " + dataBR(k.garantiaAte) : "encerrada") : "");
 }
 $("formCarro").addEventListener("input", ev => { if (!ev.target.closest(".itens")) { ev.target.classList.remove("erro"); atualizarFicha(); } });
@@ -1452,19 +1455,19 @@ function montarRelatorio(p) {
   const compras = ls.filter(l => dentro(l.dataCompra));
   const pvs = []; ls.forEach(l => (l.c.posVenda || []).forEach(i => { if (dentro(i.data)) pvs.push({ carro: l.carro, ...i }); }));
   const s = (a, k) => a.reduce((t, l) => t + (+l[k] || 0), 0);
-  const invest = vend.reduce((t, l) => t + l.custoTotal + l.comissao + l.pv, 0);
+  const invest = vend.reduce((t, l) => t + l.custoTotal + l.pv, 0);
   const b = (r, v) => `<div><span>${r}</span><b>${v}</b></div>`;
   p.titulo = tituloRelatorio("Relatório de vendas e estoque", p.nome);
   $("relatorio").innerHTML = `
     ${cabecalhoRelatorio(p.titulo)}
     <div class="r-res">
-      ${b("Carros vendidos", vend.length)}${b("Faturamento", moeda(s(vend, "venda")))}${b("Saldo das vendas", moeda(s(vend, "saldo")))}${b("Margem média (sobre a venda)", pct(s(vend, "venda") ? s(vend, "saldo") / s(vend, "venda") : null))}${b("Retorno médio (sobre o investido)", pct(s(vend, "saldo") / invest))}
+      ${b("Carros vendidos", vend.length)}${b("Faturamento", moeda(s(vend, "venda")))}${b("Saldo das vendas", moeda(s(vend, "saldo")))}${b("Margem média (sobre a venda)", pct(s(vend, "venda") ? s(vend, "saldo") / s(vend, "venda") : null))}${b("Retorno médio (investido sem a comissão)", pct(s(vend, "saldo") / invest))}
       ${b("Carros comprados", compras.length)}${b("Valor das compras", moeda(s(compras, "custo")))}${b("Em estoque hoje", est.length)}${b("Investido no estoque", moeda(s(est, "custoTotal")))}
     </div>
     <h2>Vendas no período</h2>
-    ${vend.length ? `<table class="larga"><thead><tr><th>Carro</th><th>Compra</th><th>Venda</th><th class="n">Custo</th><th class="n">Reparos</th><th class="n">Valor venda</th><th class="n">Comissão</th><th class="n">Pós-venda</th><th class="n">Saldo</th><th class="n">Margem</th><th class="n">Retorno</th><th class="n">Dias</th></tr></thead><tbody>
+    ${vend.length ? `<table class="larga"><thead><tr><th>Carro</th><th>Compra</th><th>Venda</th><th class="n">Custo</th><th class="n">Reparos</th><th class="n">Valor venda</th><th class="n">Comissão</th><th class="n">Pós-venda</th><th class="n">Saldo</th><th class="n">Margem</th><th class="n">Retorno*</th><th class="n">Dias</th></tr></thead><tbody>
       ${vend.map(l => `<tr><td>${esc(l.carro)}</td><td>${dataBR(l.dataCompra)}</td><td>${dataBR(l.dataVenda)}</td><td class="n">${moeda(l.custo)}</td><td class="n">${moeda(l.reparos)}</td><td class="n">${moeda(l.venda)}</td><td class="n">${moeda(l.comissao)}</td><td class="n">${moeda(l.pv)}</td><td class="n">${moeda(l.saldo)}</td><td class="n">${pct(l.margem)}</td><td class="n">${pct(l.retorno)}</td><td class="n">${l.dias}</td></tr>`).join("")}
-      </tbody><tfoot><tr><td colspan="3">Total</td><td class="n">${moeda(s(vend, "custo"))}</td><td class="n">${moeda(s(vend, "reparos"))}</td><td class="n">${moeda(s(vend, "venda"))}</td><td class="n">${moeda(s(vend, "comissao"))}</td><td class="n">${moeda(s(vend, "pv"))}</td><td class="n">${moeda(s(vend, "saldo"))}</td><td class="n">${pct(s(vend, "venda") ? s(vend, "saldo") / s(vend, "venda") : null)}</td><td class="n">${pct(s(vend, "saldo") / invest)}</td><td class="n">${Math.round(s(vend, "dias") / vend.length)}</td></tr></tfoot></table>` : "<p>Nenhuma venda no período.</p>"}
+      </tbody><tfoot><tr><td colspan="3">Total</td><td class="n">${moeda(s(vend, "custo"))}</td><td class="n">${moeda(s(vend, "reparos"))}</td><td class="n">${moeda(s(vend, "venda"))}</td><td class="n">${moeda(s(vend, "comissao"))}</td><td class="n">${moeda(s(vend, "pv"))}</td><td class="n">${moeda(s(vend, "saldo"))}</td><td class="n">${pct(s(vend, "venda") ? s(vend, "saldo") / s(vend, "venda") : null)}</td><td class="n">${pct(s(vend, "saldo") / invest)}</td><td class="n">${Math.round(s(vend, "dias") / vend.length)}</td></tr></tfoot></table><p style="font-size:8pt;color:#555;margin:4px 0 0">${NOTA_RETORNO}</p>` : "<p>Nenhuma venda no período.</p>"}
     <h2>Gastos de pós-venda lançados no período</h2>
     ${pvs.length ? `<table><thead><tr><th>Data</th><th>Carro</th><th>Descrição</th><th class="n">Valor</th></tr></thead><tbody>${pvs.map(i => `<tr><td>${dataBR(i.data)}</td><td>${esc(i.carro)}</td><td>${esc(i.descricao)}</td><td class="n">${moeda(i.valor)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Total</td><td class="n">${moeda(soma(pvs))}</td></tr></tfoot></table>` : "<p>Nenhum.</p>"}
     <h2>Estoque atual</h2>
@@ -1473,7 +1476,7 @@ function montarRelatorio(p) {
 
 $("btnCsv").onclick = () => {
   const n = v => v == null || isNaN(v) ? "" : String(v).replace(".", ",");
-  const cab = ["Carro", "Marca", "Modelo", "Cor", "Ano", "Placa", "Situação", "Data compra", "Valor compra", "Reparos", "Custo total", "Data venda", "Valor venda", "Comissão", "Pós-venda", "Saldo", "Margem % (sobre a venda)", "Retorno % (sobre o investido)", "Dias em estoque", "Garantia até", "Parceria %", "Observações"];
+  const cab = ["Carro", "Marca", "Modelo", "Cor", "Ano", "Placa", "Situação", "Data compra", "Valor compra", "Reparos", "Custo total", "Data venda", "Valor venda", "Comissão", "Pós-venda", "Saldo", "Margem % (sobre a venda)", "Retorno % (investido sem a comissão)", "Dias em estoque", "Garantia até", "Parceria %", "Observações"];
   const linhas = dados.carros.map(linha).sort((a, b) => a.dataCompra < b.dataCompra ? -1 : 1).map(l => [
     l.carro, l.c.marca, l.c.modelo, l.c.cor, l.c.ano, l.placa, l.situacao, dataBR(l.dataCompra), n(l.custo), n(l.reparos), n(l.custoTotal),
     dataBR(l.dataVenda), n(l.venda), n(l.k.vendido ? l.comissao : null), n(l.k.vendido ? l.pv : null), n(l.saldo), l.margem == null ? "" : n(Math.round(l.margem * 1000) / 10), l.retorno == null ? "" : n(Math.round(l.retorno * 1000) / 10),
@@ -2282,8 +2285,8 @@ document.addEventListener("blur", ev => {   // ao sair do campo, o valor fica no
 }, true);
 $("modos").addEventListener("change", () => { if (modo !== "historico") Historico.desligar(); });
 </script>
-<script src="config.js?v=20261231a"></script>
-<script src="nuvem-firebase.js?v=20261231a"></script>
-<script src="nuvem.js?v=20261231a"></script>
+<script src="config.js?v=20261231b"></script>
+<script src="nuvem-firebase.js?v=20261231b"></script>
+<script src="nuvem.js?v=20261231b"></script>
 </body>
 </html>
