@@ -127,7 +127,7 @@ tr.atrasado td{background:var(--bad-soft)}
 .selo.parc{background:var(--accent-soft);color:var(--accent)}
 #rTabela .fechado{color:var(--muted);font-size:11px;font-weight:400}
 #rTabela .div{border-left:2px solid var(--accent)}
-#rTabela{font-size:11.5px}#rTabela .apagar{white-space:normal}@media (max-width:1450px){#rTabela{font-size:10.2px;letter-spacing:-.1px}#rTabela th{font-size:9px!important}}#rTabela th{white-space:normal;vertical-align:bottom;font-size:10px;letter-spacing:0}#rTabela th,#rTabela td{padding-left:3px;padding-right:3px}
+#rTabela{font-size:11.5px}#rTabela .apagar{white-space:normal}@media (max-width:1600px){#rTabela{font-size:11px}}@media (max-width:1450px){#rTabela{font-size:10.2px;letter-spacing:-.1px}#rTabela th{font-size:9px!important}}#rTabela th{white-space:normal;vertical-align:bottom;font-size:10px;letter-spacing:0}#rTabela th,#rTabela td{padding-left:3px;padding-right:3px}
 .r-socios{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
 #modos{margin-right:8px;font-weight:600;color:var(--accent);border-color:var(--accent);padding:6px 10px;min-width:150px}
 #bMeses tbody tr.sel{background:var(--accent-soft);font-weight:600}
@@ -155,7 +155,7 @@ tr.atrasado td{background:var(--bad-soft)}
   @page paisagem{size:A4 landscape;margin:10mm}
   #relatorio .paisagem{page:paisagem}
   #relatorio .paisagem th{white-space:normal;vertical-align:bottom}
-  #relatorio .paisagem .r-res{grid-template-columns:repeat(5,1fr)}
+  #relatorio .paisagem .r-res{grid-template-columns:repeat(5,1fr)}#relatorio .paisagem .r-tres{grid-template-columns:repeat(3,1fr);break-inside:avoid}#relatorio .paisagem .r-tres span{font-size:7.5pt}
   #relatorio .paisagem table.larga{font-size:7pt}#relatorio .paisagem table.larga td{padding:4px 3px}#relatorio .paisagem .fechado{font-size:5.5pt}
 }
 #relatorio h1{font-size:18pt;margin:0}
@@ -288,6 +288,7 @@ body.trancado>header,body.trancado>main{visibility:hidden}
         <div class="campo"><label for="lTipo">Tipo</label><select id="lTipo"><option value="receita">Receita</option><option value="despesa">Despesa</option><option value="aporte">Aporte / retirada</option></select></div>
         <div class="campo"><label for="lData">Data *</label><input id="lData" type="date"></div>
         <div class="campo" id="lcCat"><label for="lCat" id="lCatRot">Categoria</label><select id="lCat"></select></div>
+        <div class="campo" id="lcSocio" hidden><label for="lSocio">Quem recebeu *</label><select id="lSocio"><option value="">Selecione…</option><option>Lucas</option><option>Luiz</option><option>Filipe</option><option value="Todos">Todos (50% / 25% / 25%)</option></select></div>
         <div class="campo" style="grid-column:1/-1" id="lcDesc"><label for="lDesc" id="lDescRot">Descrição *</label><input id="lDesc" autocomplete="off"></div>
         <div class="campo"><label for="lValor">Valor (R$) *</label><input id="lValor" class="dinheiro" inputmode="decimal"><div class="extenso" data-de="lValor"></div></div>
       </div>
@@ -1703,7 +1704,7 @@ function abrirLanc(l, tipo, categoria) {
   // pagamento do Lucas: sempre no último dia do mês (sem passar de hoje)
   if (!l && categoria === "Salário Lucas") { const fim = fimDoMes(lEditando.data.slice(0, 7)); lEditando.data = fim > hojeISO() ? hojeISO() : fim; }
   $("lTitulo").textContent = l ? "Editar lançamento" : "Novo lançamento";
-  $("lTipo").value = lEditando.tipo; $("lData").value = lEditando.data; montarCat(lEditando.categoria || "");
+  $("lTipo").value = lEditando.tipo; $("lData").value = lEditando.data; montarCat(lEditando.categoria || ""); $("lSocio").value = lEditando.categoria === "Distribuição" && l ? donoRetirada(lEditando) : "";
   $("lDesc").value = lEditando.descricao || ""; $("lValor").value = paraCampo(lEditando.valor);
   $("lExcluir").hidden = !l; $("lErro").hidden = true;
   document.querySelectorAll("#formLanc input, #formLanc select").forEach(i => i.classList.remove("erro"));
@@ -1722,9 +1723,10 @@ function ajustarLanc() {
   const t = $("lTipo").value;
   $("lCatRot").textContent = t === "aporte" ? "Sócio *" : t === "receita" ? "Tipo da receita" : "Tipo da despesa *";
   if ($("lCat").dataset.de !== t) montarCat("");     // só remonta quando muda receita/despesa/aporte
-  $("lDescRot").textContent = t === "receita" ? "Origem * (ex.: carro vendido)" : t === "aporte" ? "Observação" : "Descrição *";
-  $("lDica").textContent = t === "despesa" ? "CM = compra do carro ou reparo/preparo · Operacional = comissões e custos da operação (entrega, despachante, transporte de carro) · Garantia = gasto pós-venda · Despesas gerais = advogado, contador, aluguel, loja e afins · Marketing e eventos = patrocínio, eventos da empresa, anúncios, brindes · Impostos = DAS do Simples Nacional · Despesas financeiras = juros, tarifas bancárias · Salário Lucas = pagamento do trabalho dele · Devolução = valor devolvido · Distribuição = lucro repassado aos sócios. Garantia, Despesas gerais, Marketing e eventos e Impostos descontam o lucro do mês (tela Resultado) e entram na DRE."
-    : t === "aporte" ? "Use valor negativo para retirada de capital."
+  const ret = t === "despesa" && $("lCat").value === "Distribuição"; $("lcSocio").hidden = !ret;
+  $("lDescRot").textContent = ret ? "Observação" : t === "receita" ? "Origem * (ex.: carro vendido)" : t === "aporte" ? "Observação" : "Descrição *";
+  $("lDica").textContent = ret ? "Lucro repassado ao sócio: sai só da parte de quem recebeu e abate do ganho de capital do mês. Retirada de capital é outro lançamento: tipo Aporte / retirada, com valor negativo." : t === "despesa" ? "CM = compra do carro ou reparo/preparo · Operacional = comissões e custos da operação (entrega, despachante, transporte de carro) · Garantia = gasto pós-venda · Despesas gerais = advogado, contador, aluguel, loja e afins · Marketing e eventos = patrocínio, eventos da empresa, anúncios, brindes · Impostos = DAS do Simples Nacional · Despesas financeiras = juros, tarifas bancárias · Salário Lucas = pagamento do trabalho dele · Devolução = valor devolvido · Distribuição = lucro repassado aos sócios. Garantia, Despesas gerais, Marketing e eventos e Impostos descontam o lucro do mês (tela Resultado) e entram na DRE."
+    : t === "aporte" ? "Conta só para o sócio escolhido. Use valor negativo para retirada de capital (distribuição de lucro é outro lançamento: Despesa → Distribuição)."
     : "Receitas financeiras = rendimento de aplicação, juros recebidos.";
   document.querySelectorAll('#formLanc .extenso').forEach(e => { const v = lerDinheiro($(e.dataset.de).value); e.textContent = v == null ? "" : isNaN(v) ? "valor inválido" : extenso(v); });
 }
@@ -1733,6 +1735,14 @@ $("formLanc").addEventListener("input", ev => { ev.target.classList.remove("erro
 $("formLanc").addEventListener("submit", ev => {
   ev.preventDefault();
   const l = { ...lEditando, tipo: $("lTipo").value, data: $("lData").value, categoria: $("lCat").value.trim(), descricao: $("lDesc").value.trim(), valor: lerDinheiro($("lValor").value) };
+  delete l.socio;
+  if (l.tipo === "despesa" && l.categoria === "Distribuição" && $("lSocio").value) {
+    // o nome de quem recebeu vai também na descrição: aparece no livro caixa, nos relatórios e no histórico
+    l.socio = $("lSocio").value;
+    if (lEditando.socio && lEditando.socio !== l.socio) l.descricao = l.descricao.replace(` – ${lEditando.socio}`, "").trim();
+    if (!l.descricao) l.descricao = "Distribuição de lucro";
+    if (!l.descricao.toLowerCase().includes(l.socio.toLowerCase())) l.descricao += ` – ${l.socio}`;
+  }
   if (bloqueado(l.data) || (balanco().lancamentos.some(x => x.id === l.id) && bloqueado(lEditando.data))) { avisoFechado(); return; }
   if (l.tipo === "receita") { const c = CATS_RECEITA.find(x => x.toLowerCase() === l.categoria.toLowerCase()); l.categoria = c || ""; }
   const erros = [], marcar = id => $(id).classList.add("erro");
@@ -1741,6 +1751,7 @@ $("formLanc").addEventListener("submit", ev => {
   if (l.valor == null || isNaN(l.valor) || l.valor === 0 || (l.valor < 0 && l.tipo !== "aporte")) { erros.push(l.tipo === "aporte" ? "Informe o valor." : "Informe um valor maior que zero."); marcar("lValor"); }
   if (l.tipo !== "aporte" && !l.descricao) { erros.push(l.tipo === "receita" ? "Informe a origem." : "Informe a descrição."); marcar("lDesc"); }
   if (l.tipo !== "receita" && !l.categoria) { erros.push(l.tipo === "aporte" ? "Informe o sócio." : "Informe o tipo da despesa."); marcar("lCat"); }
+  if (l.tipo === "despesa" && l.categoria === "Distribuição" && !l.socio) { erros.splice(0, erros.length, ...erros.filter(e => e !== "Informe a descrição.")); $("lDesc").classList.remove("erro"); erros.push("Informe quem recebeu."); marcar("lSocio"); }
   if (erros.length) { $("lErro").textContent = erros.join(" "); $("lErro").hidden = false; return; }
   if (l.tipo === "despesa") { const c = CATS_DESPESA.find(x => x.toLowerCase() === l.categoria.toLowerCase()); if (c) l.categoria = c; else if (!confirm(`“${l.categoria}” não é um tipo usual (${CATS_DESPESA.join(", ")}). Salvar assim mesmo?`)) return; }
   if (l.tipo === "aporte") { const s = SOCIOS.find(x => x.toLowerCase() === l.categoria.toLowerCase()); if (s) l.categoria = s; }
@@ -1819,8 +1830,8 @@ function resultadoDo(ano) {
     m.saldo = r2(m.vendas - m.pv - m.oper - m.gerais - m.impostos - m.perdas);
     m.lucas = r2(m.saldo / 2); m.firma = r2(m.saldo - m.lucas);
     // divisão do lucro que sobra depois do salário do Lucas (mesmos percentuais e arredondamento de socios())
-    m.lLuiz = r2(m.firma * PARTE_LUCROS.Luiz); m.lFilipe = r2(m.firma * PARTE_LUCROS.Filipe); m.lLucas = r2(m.firma - m.lLuiz - m.lFilipe);
-    m.retirado = somaLanc(pref, "Distribuição"); m.ganho = r2(m.firma - m.retirado);
+    ({ Lucas: m.lLucas, Luiz: m.lLuiz, Filipe: m.lFilipe } = dividir(m.firma));
+    m.retirado = r2(balanco().lancamentos.filter(l => ehRetiradaLucro(l) && l.data.startsWith(pref)).reduce((a, l) => a + l.valor, 0)); m.ganho = r2(m.firma - m.retirado);
     m.pago = somaLanc(pref, "Salário Lucas");
     // acertos feitos fora do caixa (só mexem na conta do Lucas): valor positivo = diferença já acertada
     m.acertos = (dados.acertosLucas || []).filter(x => x.data.startsWith(pref));
@@ -1837,15 +1848,33 @@ function aPagarLucasInicio(ano) {
   const ms = resultadoDo(ano - 1);
   return r2(aPagarLucasInicio(ano - 1) + ms.reduce((a, m) => a + m.lucas - m.pago + m.acerto, 0));
 }
+// lucro distribuído. "Parte Filipe/Luiz" de março/2025 foi devolução do aporte de fevereiro (capital), não lucro
+const ehRetiradaLucro = l => l.tipo === "despesa" && l.categoria === "Distribuição" && !(l.data.startsWith("2025-03") && /^parte /i.test(l.descricao || ""));
+// quem recebeu o lucro: campo do lançamento; nos antigos, o nome na descrição; sem nome, divide entre todos
+const donoRetirada = l => l.socio || SOCIOS.find(n => new RegExp(`\\b${n}\\b`, "i").test(l.descricao || "")) || "Todos";
+// valor dividido em 50/25/25 (o centavo que sobra fica com o Lucas)
+const dividir = v => { const Luiz = r2(v * PARTE_LUCROS.Luiz), Filipe = r2(v * PARTE_LUCROS.Filipe); return { Lucas: r2(v - Luiz - Filipe), Luiz, Filipe }; };
+function retiradasPorSocio(ls) {
+  const r = { Lucas: 0, Luiz: 0, Filipe: 0 };
+  ls.forEach(l => { const d = donoRetirada(l), p = d === "Todos" ? dividir(l.valor) : { [d]: l.valor }; for (const n in p) r[n] = r2(r[n] + p[n]); });
+  return r;
+}
+// parte de cada sócio = capital dele (½ Luiz e ½ Filipe até 31/08/2026 + aportes dele) + lucros (50/25/25) − o que foi distribuído a ele
 function socios() {
   const depois = d => d > BASE_SOCIOS.ate && d <= hojeISO();
   const lancs = balanco().lancamentos;
-  const capital = r2(BASE_SOCIOS.capital + lancs.filter(l => l.tipo === "aporte" && depois(l.data)).reduce((a, l) => a + l.valor, 0));
+  const cap = { Lucas: 0, Luiz: r2(BASE_SOCIOS.capital / 2) }; cap.Filipe = r2(BASE_SOCIOS.capital - cap.Luiz);
+  lancs.filter(l => l.tipo === "aporte" && depois(l.data)).forEach(l => {
+    if (SOCIOS.includes(l.categoria)) cap[l.categoria] = r2(cap[l.categoria] + l.valor);
+    else { const m = r2(l.valor / 2); cap.Luiz = r2(cap.Luiz + m); cap.Filipe = r2(cap.Filipe + l.valor - m); }
+  });
   let firma = 0;
   for (let a = ANO_RESULTADO; a <= +hojeISO().slice(0, 4); a++) resultadoDo(a).forEach(m => { if (!m.fechado && depois(m.pref + "-01")) firma += m.firma; });
-  const distrib = lancs.filter(l => l.tipo === "despesa" && l.categoria === "Distribuição" && depois(l.data)).reduce((a, l) => a + l.valor, 0);
-  const lucros = r2(BASE_SOCIOS.lucros + firma - distrib);
-  return { capital, lucros, patrimonio: r2(capital + lucros), lucasP: r2(lucros - 2 * r2(lucros * PARTE_LUCROS.Luiz)), luiz: r2(capital / 2 + r2(lucros * PARTE_LUCROS.Luiz)), filipe: r2(capital / 2 + r2(lucros * PARTE_LUCROS.Filipe)) };
+  const luc = dividir(r2(BASE_SOCIOS.lucros + firma));
+  const ret = retiradasPorSocio(lancs.filter(l => ehRetiradaLucro(l) && depois(l.data)));
+  const total = o => r2(o.Lucas + o.Luiz + o.Filipe), capital = total(cap), lucros = r2(total(luc) - total(ret));
+  const parte = n => r2(cap[n] + luc[n] - ret[n]);
+  return { capital, lucros, patrimonio: r2(capital + lucros), lucasP: parte("Lucas"), luiz: parte("Luiz"), filipe: parte("Filipe"), cap, luc, ret };
 }
 
 function renderResultado() {
@@ -1877,11 +1906,11 @@ function renderResultado() {
 
   const v = (x, neg) => `<td class="n ${neg && x < 0 ? "neg" : ""}">${x ? moeda(x) : '<span style="color:var(--muted)">—</span>'}</td>`;
   if (rMes == null) { const com = ms.filter(m => !m.futuro && (m.vendas || m.pv || m.gerais || m.impostos || m.pago)); rMes = com.length ? com[com.length - 1].i : mesAtual; }
-  $("rTabela").innerHTML = `<thead><tr><th>Mês</th><th class="n" title="Venda − custo do carro (compra + reparos)">Saldo das vendas</th><th class="n">Gastos pós-venda</th><th class="n" title="Comissões e outros lançamentos do tipo Operacional">Custos operacionais</th><th class="n">Despesas gerais e marketing</th><th class="n">Impostos (DAS)</th><th class="n">Perdas c/ clientes</th><th class="n">Saldo mensal</th><th class="n">Salário Lucas (50%)</th><th class="n">Firma (50%)</th><th class="n">Pago ao Lucas</th><th class="n">Descontar do Lucas</th><th class="n div" title="50% do lucro que fica depois do salário do Lucas">Lucro do Lucas (50%)</th><th class="n" title="25% do lucro que fica depois do salário do Lucas">Lucro do Luiz (25%)</th><th class="n" title="25% do lucro que fica depois do salário do Lucas">Lucro do Filipe (25%)</th><th class="n" title="Firma (50%) − lucros retirados pelos sócios">Ganho de capital final</th></tr></thead><tbody>` +
-    ms.map(m => m.futuro && !m.pago ? `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}</td><td colspan="15" style="color:var(--muted)"></td></tr>` :
-      `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}${m.fechado ? ' <small class="fechado">planilha</small>' : ""}</td>${v(m.vendas, 1)}${v(m.pv)}${v(m.oper)}${v(m.gerais)}${v(m.impostos)}${v(m.perdas)}${v(m.saldo, 1)}${v(m.lucas, 1)}${v(m.firma, 1)}${v(m.pago)}${celDescontar(m.aPagar)}${v(m.lLucas, 1).replace('class="n', 'class="div n')}${v(m.lLuiz, 1)}${v(m.lFilipe, 1)}<td class="n ${m.ganho < 0 ? "neg" : m.ganho > 0 ? "pos" : ""}"><b>${moeda(m.ganho)}</b></td></tr>`).join("") +
-    `</tbody><tfoot><tr><td>Ano ${bAno}</td><td class="n">${moeda(tot("vendas"))}</td><td class="n">${moeda(tot("pv"))}</td><td class="n">${moeda(tot("oper"))}</td><td class="n">${moeda(tot("gerais"))}</td><td class="n">${moeda(tot("impostos"))}</td><td class="n">${moeda(tot("perdas"))}</td><td class="n">${moeda(tot("saldo"))}</td><td class="n">${moeda(tot("lucas"))}</td><td class="n">${moeda(tot("firma"))}</td><td class="n">${moeda(tot("pago"))}</td>${celDescontar(devendoLucas)}<td class="div n">${moeda(tot("lLucas"))}</td><td class="n">${moeda(tot("lLuiz"))}</td><td class="n">${moeda(tot("lFilipe"))}</td><td class="n">${moeda(tot("ganho"))}</td></tr></tfoot>`;
-  $("nResultado").textContent = `O lucro que fica depois do salário do Lucas (Firma 50%) é dividido em 50% Lucas, 25% Luiz e 25% Filipe. Ganho de capital final = Firma (50%) − lucros já retirados pelos sócios (tipo “Distribuição”)${tot("retirado") ? `: ${moeda(tot("retirado"))} em ${bAno}` : `; em ${bAno} não houve retirada`}. Aportes não contam como ganho.`;
+  $("rTabela").innerHTML = `<thead><tr><th>Mês</th><th class="n" title="Venda − custo do carro (compra + reparos)">Saldo das vendas</th><th class="n">Gastos pós-venda</th><th class="n" title="Comissões e outros lançamentos do tipo Operacional">Custos operacionais</th><th class="n">Despesas gerais e marketing</th><th class="n">Impostos (DAS)</th><th class="n">Perdas c/ clientes</th><th class="n">Saldo mensal</th><th class="n">Salário Lucas (50%)</th><th class="n">Firma (50%)</th><th class="n">Pago ao Lucas</th><th class="n">Descontar do Lucas</th><th class="n div" title="50% do lucro que fica depois do salário do Lucas">Lucro do Lucas (50%)</th><th class="n" title="25% do lucro que fica depois do salário do Lucas">Lucro do Luiz (25%)</th><th class="n" title="25% do lucro que fica depois do salário do Lucas">Lucro do Filipe (25%)</th><th class="n" title="Lançamentos do tipo Distribuição (lucro repassado aos sócios)">Distribui&shy;ções</th><th class="n" title="Firma (50%) − distribuições de lucro">Ganho de capital final</th></tr></thead><tbody>` +
+    ms.map(m => m.futuro && !m.pago ? `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}</td><td colspan="16" style="color:var(--muted)"></td></tr>` :
+      `<tr data-rmes="${m.i}" class="${m.i === rMes ? "sel" : ""}"><td>${m.nome}${m.fechado ? ' <small class="fechado">planilha</small>' : ""}</td>${v(m.vendas, 1)}${v(m.pv)}${v(m.oper)}${v(m.gerais)}${v(m.impostos)}${v(m.perdas)}${v(m.saldo, 1)}${v(m.lucas, 1)}${v(m.firma, 1)}${v(m.pago)}${celDescontar(m.aPagar)}${v(m.lLucas, 1).replace('class="n', 'class="div n')}${v(m.lLuiz, 1)}${v(m.lFilipe, 1)}${v(m.retirado)}<td class="n ${m.ganho < 0 ? "neg" : m.ganho > 0 ? "pos" : ""}"><b>${moeda(m.ganho)}</b></td></tr>`).join("") +
+    `</tbody><tfoot><tr><td>Ano ${bAno}</td><td class="n">${moeda(tot("vendas"))}</td><td class="n">${moeda(tot("pv"))}</td><td class="n">${moeda(tot("oper"))}</td><td class="n">${moeda(tot("gerais"))}</td><td class="n">${moeda(tot("impostos"))}</td><td class="n">${moeda(tot("perdas"))}</td><td class="n">${moeda(tot("saldo"))}</td><td class="n">${moeda(tot("lucas"))}</td><td class="n">${moeda(tot("firma"))}</td><td class="n">${moeda(tot("pago"))}</td>${celDescontar(devendoLucas)}<td class="div n">${moeda(tot("lLucas"))}</td><td class="n">${moeda(tot("lLuiz"))}</td><td class="n">${moeda(tot("lFilipe"))}</td><td class="n">${moeda(tot("retirado"))}</td><td class="n">${moeda(tot("ganho"))}</td></tr></tfoot>`;
+  $("nResultado").textContent = `O lucro que fica depois do salário do Lucas (Firma 50%) é dividido em 50% Lucas, 25% Luiz e 25% Filipe. Ganho de capital final = Firma (50%) − distribuições de lucro${tot("retirado") ? `: em ${bAno}, ${Object.entries(retiradasPorSocio(balanco().lancamentos.filter(l => ehRetiradaLucro(l) && l.data.startsWith(String(bAno))))).filter(x => x[1]).map(([n, v]) => `${n} ${moeda(v)}`).join(", ")}` : `; em ${bAno} não houve distribuição`}. Aportes e retiradas de capital não entram no ganho: mudam só o capital do sócio.`;
 
   const m = ms[rMes];
   const lancsDe = cat => balanco().lancamentos.filter(l => l.tipo === "despesa" && l.categoria === cat && l.data.startsWith(m.pref)).sort((a, b) => a.data < b.data ? -1 : 1);
@@ -1900,7 +1929,7 @@ function renderResultado() {
     </div>
     <div class="b-tit"><h2>Sócios</h2><span style="color:var(--muted)">capital e lucros da planilha até 31/08/2026, depois somados pelo programa</span></div>
     <div class="r-socios">
-      ${card("Lucas (50% dos lucros)", moeda(s.lucasP))}${card("Luiz (½ do capital + 25% dos lucros)", moeda(s.luiz))}${card("Filipe (½ do capital + 25% dos lucros)", moeda(s.filipe))}
+      ${["Lucas", "Luiz", "Filipe"].map(n => card(n, moeda({ Lucas: s.lucasP, Luiz: s.luiz, Filipe: s.filipe }[n]), `${s.cap[n] ? `capital ${moeda(s.cap[n])} + ` : ""}lucros (${PARTE_LUCROS[n] * 100}%) ${moeda(s.luc[n])}${s.ret[n] ? ` − distribuído ${moeda(s.ret[n])}` : ""}`)).join("")}
       ${card("Conferência do patrimônio", moeda(conferencia), `patrimônio pelo balanço de hoje ${moeda(pos.pl)} (caixa ${moeda(caixa)}, estoque ${moeda(estoque)}${pos.receber ? ", a receber " + moeda(pos.receber) : ""}${pos.pagar + pos.empCurto + pos.empLongo ? ", dívidas " + moeda(pos.pagar + pos.empCurto + pos.empLongo) : ""}) − patrimônio dos sócios`, Math.abs(conferencia) > 0.009 ? "neg" : "pos")}
     </div>`;
 }
@@ -1974,7 +2003,7 @@ $("btnImprimirRes").onclick = () => {
   $("relatorio").innerHTML = '<div class="paisagem">' + cabecalhoRelatorio(titulo) +
     `<div class="r-res">${[...$("rCartoes").children].map(c => `<div><span>${c.querySelector(".rot").textContent}</span><b>${c.querySelector(".val").textContent}</b></div>`).join("")}</div>` +
     `<h2>Mês a mês</h2>${$("rTabela").outerHTML.replace("<table", '<table class="larga"')}<p style="font-size:8pt;color:#555;margin:4px 0 0">${$("nResultado").textContent}</p>` +
-    `<h2>Sócios</h2><div class="r-res">${[...document.querySelectorAll("#rDetalhe .r-socios .cartao")].slice(0, 3).map(c => `<div><span>${c.querySelector(".rot").textContent}</span><b>${c.querySelector(".val").textContent}</b></div>`).join("")}</div></div>`;
+    `<h2>Sócios</h2><div class="r-res r-tres">${[...document.querySelectorAll("#rDetalhe .r-socios .cartao")].slice(0, 3).map(c => `<div><span>${c.querySelector(".rot").textContent}: ${c.querySelector(".sub").textContent}</span><b>${c.querySelector(".val").textContent}</b></div>`).join("")}</div></div>`;
   imprimirRelatorio(titulo);
 };
 
@@ -2297,8 +2326,8 @@ document.addEventListener("blur", ev => {   // ao sair do campo, o valor fica no
 }, true);
 $("modos").addEventListener("change", () => { if (modo !== "historico") Historico.desligar(); });
 </script>
-<script src="config.js?v=20261231d"></script>
-<script src="nuvem-firebase.js?v=20261231d"></script>
-<script src="nuvem.js?v=20261231d"></script>
+<script src="config.js?v=20261231e"></script>
+<script src="nuvem-firebase.js?v=20261231e"></script>
+<script src="nuvem.js?v=20261231e"></script>
 </body>
 </html>

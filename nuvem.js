@@ -35,7 +35,7 @@ const Nuvem = (() => {
 
   /* ---------- texto do histórico ---------- */
   const TIPO = { carros: "Carro", lancamentos: "Livro caixa", emprestimos: "Empréstimo", recorrentes: "Despesa recorrente", config: "Configuração", usuarios: "Usuário" };
-  const ROT = { modelo: "Modelo", marca: "Marca", cor: "Cor", ano: "Ano", tipo: "Tipo", placa: "Placa", km: "Km", dataCompra: "Data da compra", custo: "Valor de compra", origem: "Comprado de", dataVenda: "Data da venda",
+  const ROT = { socio: "Sócio", modelo: "Modelo", marca: "Marca", cor: "Cor", ano: "Ano", tipo: "Tipo", placa: "Placa", km: "Km", dataCompra: "Data da compra", custo: "Valor de compra", origem: "Comprado de", dataVenda: "Data da venda",
     venda: "Valor de venda", comissao: "Comissão", comprador: "Vendido para", obs: "Observações", reparos: "Reparo", posVenda: "Pós-venda", pagCompra: "Pagamento da compra", pagVenda: "Pagamento da venda", parceria: "Parceria",
     parceriaPct: "% da parceria", data: "Data", categoria: "Tipo/sócio", descricao: "Descrição", valor: "Valor", credor: "Credor", custos: "Custos", taxa: "Taxa % a.m.", sistema: "Sistema", parcelas: "Parcela", dia: "Dia",
     inicio: "Começa em", fim: "Termina em", pulados: "Meses pulados", vencimento: "Vencimento", pago: "Pago em", recebido: "Recebido em", perda: "Perda em", valorQuitado: "Valor quitado", valorPago: "Valor pago", aLancar: "A lançar",
